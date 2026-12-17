@@ -102,7 +102,7 @@ export function testnet({toast,refresh,openGame,onView,onChange,onLost}){
    if(capacity>=10&&!available.length)available.push(capacity)
    if(available.length&&!available.includes(size))size=available.includes(1000)?1000:available.at(-1)
    const selection='<div class="or-pick"><b>Choose your play stack</b><div class="sc-sizes">'+available.map(n=>btn('size-'+n,money(n),size===n?'sc-gold':'')).join('')+
-     '<small>Reserve BAY once for all seven games. Up to 64 rounds in 12 minutes. Settle early or let the service try at 13:20. Idle hands stand, finish rolling or time out. After 15 minutes only your stake is recoverable.</small>'+
+     '</div><small>Reserve BAY once for all seven games. Up to 64 rounds in 12 minutes. Settle early or let the service try at 13:20. Idle hands stand, finish rolling or time out. After 15 minutes only your stake is recoverable.</small>'+
      (available.length?btn('reserve','Reserve '+money(size)+' BAY','sc-gold'):'<small>Top up or renew gameplay to reserve at least 10 BAY.</small>')+'</div>'
    const welcome=!state?btn('login',icon(Fingerprint)+' Use existing passkey','sc-gold')+btn('register','Create passkey wallet','sc-teal'):
      expired?btn('login',icon(Fingerprint)+' Reconnect with passkey','sc-gold')+btn('logout','Disconnect'):

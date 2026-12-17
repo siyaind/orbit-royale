@@ -64,6 +64,8 @@ with sync_playwright() as pw:
   cash('trade')
   expect(p.locator('.sc-balance')).to_contain_text('10,000')
   cash('enable')
+  expect(p.locator('.sc-grid > .sc-right')).to_have_count(1)
+  expect(p.locator('.or-pick > [data-cash=reserve]')).to_contain_text('1,000 BAY')
   cash('reserve')
   expect(p.locator('.or-total')).to_contain_text('1,000 BAY')
   expect(p.locator('.sc-balance')).to_contain_text('9,000 BAY')
@@ -80,6 +82,7 @@ with sync_playwright() as pw:
   expect(p.locator('.sc-status')).to_contain_text('Settled on Stellar')
   cash('verify')
   expect(p.locator('.or-pass')).to_contain_text('Replay & Stellar settlement match')
+  expect(p.locator('.sc-grid > .sc-right .or-pass')).to_have_count(1)
   print('PASS')
  finally:
   print(p.locator('body').inner_text()[-530:])

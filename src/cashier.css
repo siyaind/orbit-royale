@@ -71,7 +71,7 @@
 #stellar-cashier .or-stack time{color:var(--gold);font-weight:650}
 #stellar-cashier .or-total {font-weight:750;font-size:27px;letter-spacing:-.04em}
 #stellar-cashier .or-links{display:flex;gap:12px}
-#stellar-cashier .sc-sizes{flex-wrap:wrap}
+#stellar-cashier .sc-sizes{display:flex;flex-wrap:wrap;gap:6px}
 #stellar-cashier .sc-sizes button{font-size:13px;min-width:55px;min-height:36px}
 #stellar-cashier .or-pass{color:var(--mint);text-align:left}
 #stellar-cashier .sc-right{align-self:start}
