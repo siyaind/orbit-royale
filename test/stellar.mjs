@@ -50,7 +50,7 @@ test('declined wager cannot advance a reel or reveal a result',async()=>{
  assert.deepEqual(table.current().view,{rev:0,last:null})
 })
 
-import {submitGameCall} from '../stellar-client/submit.js'
+import {submitGameCall,submitSponsored} from '../stellar-client/submit.js'
 test('sponsor collisions rebuild the same settlement after explicit rejection only',async()=>{
  const calls=[],queue=[{status:'TRY_AGAIN_LATER'},{status:'ERROR',reason:'txBadSeq'},{status:'PENDING'}]
  const action={type:'settle',id:'16',payout:10}
@@ -180,4 +180,15 @@ test('500 BAY Derby keeps the result private until payout and balance are confir
    assert.equal(result.view.receipt.id,1)
    assert.equal(result.locked,false)
  }
+})
+
+test('wallet deployment retries explicit sponsor congestion with a fresh sequence and stops at acceptance',async()=>{
+ let seq=0
+ const build=async()=>({sequence:++seq})
+ const tx=await submitSponsored(build,t=>({status:t.sequence===1?'TRY_AGAIN_LATER':'PENDING'}),true,async()=>{})
+ assert.equal(tx.sequence,2)
+ await assert.rejects(submitSponsored(build,()=>{throw Error('unknown outcome')},true,async()=>{}),/unknown outcome/)
+ assert.equal(seq,3)
+ await assert.rejects(submitSponsored(build,()=>({status:'TRY_AGAIN_LATER'}),true,async()=>{}))
+ assert.equal(seq,7)
 })

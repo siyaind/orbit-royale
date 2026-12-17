@@ -1,7 +1,8 @@
 import {rpc,Address,TransactionBuilder,Networks,Operation,scValToNative,Contract,Asset,nativeToScVal} from '@stellar/stellar-sdk'
+import {submitSponsored} from './submit.js'
 import {setTimeout as delay} from 'node:timers/promises'
 export const rpcServer=new rpc.Server('https://soroban-testnet.stellar.org')
-// Retry read-only preflights when a public RPC worker is busy. Never replay a write.
+// Retry read-only preflights when a public RPC worker is busy. Only rebuild explicitly rejected submissions.
 const simulate=rpcServer.simulateTransaction.bind(rpcServer)
 rpcServer.simulateTransaction=async(...args)=>{
  for(let attempt=0;;attempt++){
@@ -16,16 +17,21 @@ export const native=Asset.native().contractId(Networks.TESTNET)
 export const addr=s=>new Address(s).toScVal()
 export async function send(source,operation){
  if((await rpcServer.getNetwork()).passphrase!==Networks.TESTNET)throw Error('Wrong network')
- const tx=new TransactionBuilder(await rpcServer.getAccount(source.publicKey()),{networkPassphrase:Networks.TESTNET,fee:'10000'}).addOperation(operation).setTimeout(150).build()
- const sim=await rpcServer.simulateTransaction(tx,undefined,undefined,false)
- if(!rpc.Api.isSimulationSuccess(sim))throw Error(sim.error)
- const ready=rpc.assembleTransaction(tx,sim).build()
- console.log('Fee stroops',ready.fee);if(+ready.fee>500000000)throw Error('Fee limit')
- ready.sign(source)
+ // The passkey and wallet salt stay fixed across sponsor sequence races.
+ // Each rejected transaction needs a fresh sequence and simulation.
+ const ready=await submitSponsored(async()=>{
+   const tx=new TransactionBuilder(await rpcServer.getAccount(source.publicKey()),{networkPassphrase:Networks.TESTNET,fee:'10000'}).addOperation(operation).setTimeout(150).build()
+   const sim=await rpcServer.simulateTransaction(tx,undefined,undefined,false)
+   if(!rpc.Api.isSimulationSuccess(sim))throw Error(sim.error)
+   const ready=rpc.assembleTransaction(tx,sim).build()
+   console.log('Fee stroops',ready.fee);if(+ready.fee>500000000)throw Error('Fee limit')
+   ready.sign(source)
+   return ready
+ },async tx=>{
+   const r=await rpcServer.sendTransaction(tx)
+   return {status:r.status,reason:r.errorResult?.result?.type}
+ },true)
  const hash=Buffer.from(ready.hash()).toString('hex')
- console.log('Submitting',hash)
- const res=await rpcServer.sendTransaction(ready)
- if(!['PENDING','DUPLICATE'].includes(res.status))throw Error(res.status+' '+res.errorResult?.toXdr('base64'))
  for(let i=0;i<35;i++){
   await delay(1600)
   const r=await rpcServer.getTransaction(hash)
