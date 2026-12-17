@@ -1,3 +1,4 @@
+import cup from './cup.json' with {type:'json'}
 import {Address,Asset,Contract,Networks,TransactionBuilder,Operation,StrKey,authorizeEntry,nativeToScVal,scValToNative,rpc} from '@stellar/stellar-sdk'
 
 import hybrid from './hybrid.json' with {type:'json'}
@@ -19,6 +20,31 @@ function spec(id,a,operator){
  const session=()=>{if(!StrKey.isValidEd25519PublicKey(a.session)||a.session===operator||a.session===a.player)throw Error('Invalid session key');return addr(a.session)}
  let args,children=[],signers=[],target=id,method=a.type,read=false
  switch(method){
+ case 'board':case 'waiting':case 'race':case 'seat':case 'enter':case 'reveal':case 'timeout':{
+   if(id!==cup.vault)throw Error('Different Cup deployment')
+   target=cup.contract.value
+   const seats=()=>{
+     if(![2,4].includes(a.seats))throw Error('Choose a duel or four riders')
+     return nativeToScVal(a.seats,{type:'u32'})
+   }
+   const fixed=(v,n)=>{
+     if(typeof v!=='string'||v.length!==n*2||!/^[a-f0-9]+$/.test(v))throw Error('Invalid proof bytes')
+     return nativeToScVal(Buffer.from(v,'hex'))
+   }
+   if(method==='enter'){
+     if(typeof a.listed!=='boolean')throw Error('Missing room setting')
+     args=[bet(a.id),account(),seats(),nativeToScVal(a.listed),fixed(a.lock,32)]
+     session(); signers=[a.session]
+   }else if(method==='reveal'){
+     if(!Number.isInteger(a.pace)||a.pace<=0||a.pace>=2**21)throw Error('Invalid pace')
+     args=[bet(a.id),account(),nativeToScVal(a.pace,{type:'u32'}),fixed(a.proof,256)]
+   }else if(method==='timeout')args=[bet(a.id)]
+   else {
+     read=true
+     args=method==='board'?[]:[method==='seat'?account():method==='race'?bet(a.id):seats()]
+   }
+   break
+ }
  case 'treasury': args=[];read=true;break
  case 'xlm': target=nativeId;method='balance'
  // fall through
@@ -136,7 +162,7 @@ export function createBridge({vault,operator,sponsor,server=new rpc.Server('http
    for(const entry of entries){
      const key=who(entry), nonce=entry.credentials.address.nonce
      let auth
-     if(key===a.session&&['wager','open'].includes(a.type)&&signSession){
+     if(key===a.session&&['wager','open','enter'].includes(a.type)&&signSession){
        auth=await signSession(entry,deadline)
      }else if(key===a.player&&key!==operator){
        if(typeof signAuth!=='function')throw Error('Passkey approval required')

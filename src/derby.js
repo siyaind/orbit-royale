@@ -132,6 +132,7 @@ function racehorse(v, lane, game) {
   v.g.add(runner)
   v.animate(runner,(t)=>{
     const track=game?.overrideTrack||game?.derbyStatus
+    runner.visible=!track?.seats||lane<track.seats
     const state=track && runState(track,game.now(),lane)
     const course=t/14.5+lane*.021+.03*sin(.78*t+lane*1.81)
     const [x,z,angle]=state ? [state.x,state.z,state.angle] : oval(course,7.26+lane*1.12)

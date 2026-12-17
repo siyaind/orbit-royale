@@ -74,7 +74,7 @@ function start() {
  let time=0,first=true,steps=0,secs=0
  function frame(){
    const dt=Math.min(.40,clock.getDelta())
-   if(document.hidden||!first&&document.querySelector('#stellar-cashier[open],#orbit-lobby[open],#orbit-expired[open]')){requestAnimationFrame(frame);return}
+   if(document.hidden||!first&&document.querySelector('#stellar-cashier[open],#jockey[open]:not(.jc-live),#orbit-lobby[open],#orbit-expired[open]')){requestAnimationFrame(frame);return}
    const painting=game.playing&&(!game.pauseWorld||game.paint)
    if(!input.paused||first||painting||game.paint) {
      game.paint=false

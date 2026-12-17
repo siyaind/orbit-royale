@@ -1,3 +1,4 @@
+import {championship} from './championship.js'
 import {checkRound,stackPanel,proofPanel,downloadProof,clockText} from './stack.js'
 import {derbyClock} from './derby-clock.js'
 import {runners,netReturn} from './derby-ticket.js'
@@ -9,7 +10,7 @@ const money=v=>Number(v).toLocaleString('en-US',{maximumFractionDigits:7})
 const short=v=>v.slice(0,6)+'…'+v.slice(-5)
 const link=(type,id,text)=>'<a class="or-link" target="_blank" rel="noopener noreferrer" href="https://stellar.expert/explorer/testnet/'+type+'/'+id+'">'+text+icon(ExternalLink)+'</a>'
 const btn=(id,text,style='')=>'<button data-cash="'+id+'" class="'+style+'">'+text+'</button>'
-export function testnet({toast,refresh,openGame,onView,onChange,onLost}){
+export function testnet({game,toast,refresh,openGame,onView,onChange,onLost}){
  const dialog=document.createElement('dialog')
  dialog.id='stellar-cashier'
  dialog.setAttribute('aria-label','Orbit Royale Testnet cashier')
@@ -20,7 +21,7 @@ export function testnet({toast,refresh,openGame,onView,onChange,onLost}){
  const playing=()=>stack?.phase==='playing'
  const playable=()=>playing()&&!expired&&!disputed&&stack.deadline*1000>Date.now()
  const publish=()=>onChange(state&&{...state,chips:playing()?stack.chips:state.chips,stack:playing()?stack:null})
- const approved=()=>!expired&&state?.session?.remaining>0&&Number(state.session.budget)>0&&Number(state.session.expires)*1000>Date.now()
+ const approved=()=>!expired&&state?.session?.remaining>0&&Number(state.session.budget)>=10&&Number(state.session.expires)*1000>Date.now()
  function notify(msg){
    if(dialog.open)$('.sc-status').textContent=msg
    else toast(msg)
@@ -117,6 +118,9 @@ export function testnet({toast,refresh,openGame,onView,onChange,onLost}){
    dialog.innerHTML='<div class="sc-head"><div><b>Orbit Royale · Stellar Testnet</b><h2>BAY Cashier</h2></div>'+btn('close',icon(X),'sc-close')+'</div><div class="sc-grid"><div class="sc-left"><div class="sc-card"><span>'+icon(Wallet)+' '+(account?'Onchain balance':'Welcome bonus')+'</span><div class="sc-balance">'+money(state?.chips??10000)+' BAY</div>'+(account?'<span>'+money(state.xlm)+' test XLM</span>'+link('contract',account,short(account)):'<small>Once per smart account</small>')+'</div>'+welcome+'<small>'+(playing()?'The onchain balance excludes your play stack.':approved()?money(state.session.budget)+' BAY approval remaining':'Passkey approval allows up to 10,000 BAY across 20 reservations in 30 minutes. Exchanges require a new signature.')+'</small></div><div class="sc-right">'+info+link('contract',config.vault.value,'View vault on Stellar')+'<div class="or-recovery"></div><div class="or-receipts"></div></div></div><div class="sc-status" role="status"></div>'
    $('.sc-close').setAttribute('aria-label','Close cashier')
    for(const b of dialog.querySelectorAll('button'))b.disabled=busy&&b.dataset.cash!=='close'
+   if(!evidence&&!races){
+     $('.sc-right').insertAdjacentHTML('beforeend','<div class="sc-tabs">'+btn('jockey','Jockey Cup')+btn('reserves','Reserves')+btn('limits','Play limits')+'</div>')
+   }
    if(state&&!races&&!evidence){
      const input=$('input')
      const update=()=>{
@@ -213,6 +217,7 @@ export function testnet({toast,refresh,openGame,onView,onChange,onLost}){
    if(id==='close')return dialog.close()
    if(busy)return
    if(active)return notify('Leave your game before using the cashier.')
+   if(['jockey','reserves','limits'].includes(id)){dialog.close();return cup(id==='jockey'?'home':id)}
    if(id==='download'&&evidence)return downloadProof(evidence)
    evidence=null
    if(id.startsWith('size-')){size=Number(id.slice(5));render();return}
@@ -259,7 +264,8 @@ export function testnet({toast,refresh,openGame,onView,onChange,onLost}){
        if(id.startsWith('refund-')){
          if(!verified.some(b=>b.id===id.slice(7)&&!b.seconds))throw Error('Check the wager again before requesting a refund.')
          state=await socket.request('refund',{id:id.slice(7)})
-       }else state=await socket.request('cash',{action:{type:id==='trade'?side:id==='enable'?'authorize_play':id,amount}})
+       }else if(id==='rider')state=await socket.request('cash',{action:{type:'authorize_play',limit:1}})
+       else state=await socket.request('cash',{action:{type:id==='trade'?side:id==='enable'?'authorize_play':id,amount}})
      }
      if(register||['login','status'].includes(id)||id.startsWith('refund-')){
        stack=await socket.request('stack')
@@ -290,9 +296,14 @@ export function testnet({toast,refresh,openGame,onView,onChange,onLost}){
      warned=stack.id;notify('Under 3 minutes left. Finish the round and settle at the cashier.')
    }
  },1000)
+ function openCashier(){evidence=null;races=null;render();dialog.showModal();reconcile()}
+ const cup=championship({game,wallet:()=>state,act:run,desk:openCashier,call:(t,fields)=>{
+   if(!socket)connect()
+   return socket.request(t,fields)
+ }})
  dialog.onclick=e=>{const id=e.target.closest('button')?.dataset.cash;if(id)run(id)}
  return {
-   open(){evidence=null;races=null;render();dialog.showModal();reconcile()},
+   cup,open:openCashier,
    canPlay:playable,now:()=>active==='derby'&&playback?playback.now():Date.now()+skew,
    get state(){return state},get locked(){return locked},get busy(){return busy},
    async enter(game){

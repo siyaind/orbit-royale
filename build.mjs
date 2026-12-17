@@ -1,5 +1,5 @@
 import { build } from 'esbuild'
-import {mkdir,writeFile,readFile,readdir} from 'node:fs/promises'
+import {copyFile,mkdir,writeFile,readFile,readdir} from 'node:fs/promises'
 const read=path=>readFile(path,'utf8')
 const testnet=process.env.ORBIT_TESTNET==='1'||!!process.env.VERCEL
 const define={ORBIT_TESTNET:JSON.stringify(testnet)}
@@ -14,3 +14,11 @@ const output=(await read('src/shell.html')).replace('/*css*/',()=>css).replace('
 await mkdir('dist',{recursive:true});await writeFile('dist/index.html',testnet?output.replaceAll('Local Stellar sandbox','Stellar Testnet').replaceAll('Stellar Sandbox','Stellar Testnet').replaceAll('Orbit Royale · Local','Orbit Royale · Testnet').replaceAll('claim local BAY','claim Testnet BAY').replaceAll('Local Stellar simulation','Stellar Testnet').replaceAll('local BAY','Testnet BAY'):output);console.log('Built Orbit Royale · '+output.length+' characters')
 
 
+
+if(testnet){
+ await mkdir('dist/proofs',{recursive:true})
+ for(const file of ['worker.js','ride.wasm','ride.json','ride.zkey','notes.wasm','notes.json','notes.zkey']){
+   await copyFile('proofs/'+file,'dist/proofs/'+file)
+ }
+ for(const path of ['build/snarkjs.min.js','COPYING'])await copyFile('node_modules/snarkjs/'+path,'dist/proofs/'+path.split('/').at(-1))
+}

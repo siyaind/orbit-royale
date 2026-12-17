@@ -4,6 +4,8 @@
 
 ## Deployment
 
+See [Jockey Cup](CHAMPIONSHIP.md) for multiplayer rules, zero-knowledge verification and Testnet receipts. Rebuild the Cup after deploying the vault and hybrid gateway for a separate instance.
+
 - Vault [CBL3KFXSJLYPBDBJ4OWI75BNTPROOMXKYACPN44KTM73JNWMJXCKKZSY](https://stellar.expert/explorer/testnet/contract/CBL3KFXSJLYPBDBJ4OWI75BNTPROOMXKYACPN44KTM73JNWMJXCKKZSY)
 - [Upload vault code](https://stellar.expert/explorer/testnet/tx/4eb37446231e2d753cdc4ca12318f68d54a557058911d72fef0a386ce359ffae) · [Create vault](https://stellar.expert/explorer/testnet/tx/efdf74f7e7ee27e8f44d40bb43b6bec9bf5210dea9dd0a6fd4e39a9ee29c703a) · [Fund with 9,500 test XLM](https://stellar.expert/explorer/testnet/tx/0ac2e6f3832205bda1e75833fdcea73794abba708acb35e5294d31b374cdcb4b) · [Upload passkey account code](https://stellar.expert/explorer/testnet/tx/c7de19675dca3c8529ec4a5a1cd41084e51eead601546f8fd836ab8e2d373fe8)
 - Test account [CCKWCQJ2I732E4I66P4S3PNKSQQQ4ASAYWG2EZXDQFTCRT5INWT54LIN](https://stellar.expert/explorer/testnet/contract/CCKWCQJ2I732E4I66P4S3PNKSQQQ4ASAYWG2EZXDQFTCRT5INWT54LIN)
@@ -48,7 +50,7 @@ The wallet went from 10,000 to **10,047 BAY** with no pending wagers. The test r
 
 Use Node 24 and npm. Run `npm run setup`. The compiled vault and wallet are in [stellar/artifacts](stellar/artifacts). To rebuild with Stellar CLI and Rust, follow [the vault guide](stellar/README.md), run `npm run test:soroban` and then `sh account/build.sh`.
 
-1. Create two dedicated, disposable Stellar Testnet keypairs. Fund their public addresses using [Friendbot](https://developers.stellar.org/docs/networks). The sponsor needs over 9,500 test XLM plus fees. Never use a mainnet key.
+1. Create two dedicated, disposable Stellar Testnet keypairs. Fund their public addresses using [Friendbot](https://developers.stellar.org/docs/networks). The sponsor needs over 9,510 test XLM plus fees. Never use a mainnet key.
 2. Create a private directory outside the checkout. Store each secret seed in a file named `sponsor` or `operator`, readable only by you. Set `ORBIT_KEYS` to that directory. Keep the generated deployment checkpoint with the same keys.
 3. Run the commands below from your own checkout. Deployment creates a new vault, transfers 9,500 test XLM and writes your own public IDs to `stellar-client/testnet.json`. Keep this project's original receipt fixture paired with its original manifest for verification.
 
@@ -58,6 +60,9 @@ node stellar-client/deploy.mjs
 (cd hybrid && stellar contract build)
 cp hybrid/target/wasm32v1-none/release/orbit_hybrid.wasm stellar/artifacts/
 node stellar-client/deploy-hybrid.mjs
+(cd cup && stellar contract build)
+cp cup/target/wasm32v1-none/release/orbit_cup.wasm stellar/artifacts/
+node stellar-client/deploy-cup.mjs
 npm run testnet
 ```
 

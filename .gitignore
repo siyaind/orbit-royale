@@ -22,3 +22,5 @@ stellar/test_snapshots/
 *.pem
 *.key
 .vercel
+/cup/test_snapshots/
+/cup/target/

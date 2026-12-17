@@ -1,0 +1,18 @@
+{
+  "wasm": "f2bfb28898ad3ff15cd64eea74f2800afb28bdcce9c4d0b59aefe4f184d69cb7",
+  "vault": "CBL3KFXSJLYPBDBJ4OWI75BNTPROOMXKYACPN44KTM73JNWMJXCKKZSY",
+  "upload": {
+    "hash": "574dadb037d5b1a37d0612dbcee0affc8ff65ca1160994773aaa7208c36dd160",
+    "ledger": 6297282
+  },
+  "contract": {
+    "hash": "906db18b1ed9b493db91eeba4551f6db3a0608f9c60c8112929df76876381843",
+    "ledger": 6297284,
+    "value": "CBWYIALD5FR7JDUD63FCX6RT3KBYO5F4HVRMXFMMA4UHZGOJ3BSD76FN"
+  },
+  "fund": {
+    "hash": "0a2492ffc298d03394bc6a90ff7c9bbc47bc2b879e79d66163c25258414d066a",
+    "ledger": 6297285,
+    "stroops": "100000000"
+  }
+}

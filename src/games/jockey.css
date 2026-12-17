@@ -1,0 +1,66 @@
+#jockey-dock{color:#ffdf91;gap:7px;padding:0 16px;height:46px;font-weight:650}
+#jockey-dock svg{width:18px}
+#jockey{width:808px;background:radial-gradient(ellipse at top left,#422950,transparent 60%),#14132c;color:#fffbfa;--muted:#c6c3da;--edge:1px solid #fff2;--gold:#ffda89;--mint:#87f1d6;font:500 15px/1.35 Outfit,system-ui,sans-serif;touch-action:pan-y}
+#jockey:not(.jc-live)::backdrop{background:#060316ae;backdrop-filter:blur(7px)}
+#jockey header,#jockey label,.jc-line,.jc-buttons,#jockey nav{display:flex;align-items:center;gap:8px}
+#jockey header,.jc-line,#jockey label{justify-content:space-between}
+#jockey header button{border-radius:50%;width:40px}
+#jockey h2,#jockey h3{letter-spacing:-.04em;margin:0;font-weight:750;line-height:1.08}
+#jockey h2{font-size:clamp(26px,4vw,38px)}
+#jockey h3{font-size:23px}
+#jockey header h3{font-size:29px;margin-top:4px}
+#jockey nav{position:static;display:flex;flex-direction:row;justify-content:start;transform:none;overflow:auto;padding:4px;margin:16px 0;background:#0e0c23;border-radius:13px;pointer-events:auto}
+#jockey small,#jockey p{color:var(--muted);display:block;margin:0;line-height:1.4}
+#jockey small{font-size:13px}
+#jockey button,#jockey select,#jockey input:not([type=range],[type=checkbox]){display:flex;border:var(--edge);min-height:40px;align-items:center;background:#ffffff0d;border-radius:11px;padding:8px 13px;font:inherit;font-weight:650;color:white;white-space:nowrap}
+#jockey button{line-height:1.15;text-align:center;white-space:normal;letter-spacing:-.01em}
+#jockey nav button{border:none;flex:1;box-shadow:none;height:auto;min-width:0;background:transparent;border-radius:9px}
+#jockey button.chosen{color:#ffe2a4;background:#59416f}
+#jockey button.gold{background:linear-gradient(110deg,#ffe6a2,#ffbf72);color:#30203b;min-height:48px}
+#jockey button.mint{background:#154241;color:var(--mint);border-color:#65d7b6}
+#jockey button:hover{filter:brightness(1.2);border-color:var(--gold)}
+#jockey button:disabled{opacity:.56;cursor:wait}
+#jockey input{accent-color:var(--gold);user-select:text;min-width:0}
+#jockey select{background:#211b3c}
+#jockey label input:not([type=checkbox]){width:45%}
+#jockey a,.jc-match,.jc-status{color:var(--mint)}
+.jc-hero{height:125px;position:relative;isolation:isolate;overflow:hidden;border-radius:16px;margin-bottom:14px;box-shadow:inset 0 0 0 1px #fff3}
+.jc-hero svg{position:absolute;z-index:-1;right:0;width:55%!important;top:0}
+.jc-hero div{background:linear-gradient(95deg,#19152f 10%,#311b3f 45%,transparent 80%);height:100%;display:flex;flex-direction:column;justify-content:center;gap:6px;padding-left:22px}
+.jc-hero h2{font-style:italic}
+.jc-grid{display:grid;grid-template-columns:1.16fr 1fr;gap:14px;margin-bottom:12px}
+#jockey section,.jc-side{display:flex;flex-direction:column;gap:12px;min-width:0}
+#jockey section{padding:18px;border:var(--edge);background:#13112a99;border-radius:17px}
+.jc-side section{flex:1}
+.jc-range{display:grid;grid-template-columns:48px minmax(50px,1fr) 32px 48px;align-items:center;gap:8px}
+.jc-range output{text-align:center;font-weight:700;font-size:18px}
+.jc-range input{width:100%;height:30px;touch-action:none}
+.jc-buttons{flex-wrap:wrap;margin:6px 0}
+.jc-buttons>*{flex:1}
+.jc-buttons input{flex:2}
+#jockey .jc-buttons button{padding:8px;font-size:14px}
+.jc-line{border-bottom:1px solid #fff2;padding:6px 0;font-variant-numeric:tabular-nums}
+.jc-line strong{margin-left:auto;text-align:right}
+.jc-check{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#jockey .jc-check label{justify-content:start;font-size:14px;cursor:pointer}
+.jc-check input{width:18px;height:18px}
+.jc-status:not(:empty){padding-top:12px;overflow-wrap:anywhere;text-align:center}
+#jockey.jc-live{inset:0;max-width:none;max-height:none;width:100%;height:100%;padding:0;background:transparent;backdrop-filter:none;border:none;border-radius:0}
+#jockey.jc-live::backdrop{background:transparent;backdrop-filter:none}
+#jockey .rd-panel{max-width:min(345px,94vw);padding:12px 18px}
+#jockey .rd-score strong{font-size:20px}
+#jockey .rd-cameras{gap:5px;display:flex}
+@media(max-width:700px){
+ .jc-grid{grid-template-columns:1fr;gap:10px}
+ #jockey section{padding:14px;gap:10px}
+ #jockey nav{gap:2px;margin:12px 0}
+ #jockey nav button,#jockey .rd-cameras button{padding:6px;font-size:13px}
+ .jc-hero{height:110px}
+ .jc-hero div{padding-left:13px}
+ .jc-hero span{font-size:13px}
+ #jockey .rd-cameras{top:87px}
+}
+@media(max-width:420px){#jockey{max-width:calc(100% - 14px);padding:12px}.jc-range{gap:4px}#play-dock #jockey-dock{font-size:13px;padding:0 8px}#jockey-dock svg{display:none}}
+
+body:has(#jockey.jc-live) #interface{visibility:hidden}
+#jockey header button{font-family:system-ui,sans-serif}

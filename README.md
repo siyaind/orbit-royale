@@ -4,17 +4,27 @@
 
 Explore Palm Plaza, meet friends, and play seven games with one BAY balance. The Testnet cashier supports account creation, a one-time 10,000 BAY welcome allocation, sponsored gameplay and two-way exchange at 1,000 BAY per test XLM. All assets have zero cash value. The ledger is public.
 
+## Jockey Cup on Stellar Testnet
+
+[Race a friend](https://orbit-royale.vercel.app/?play=jockey) · [Replay the four-rider tie](https://orbit-royale.vercel.app/?play=jockey&race=112617770473582) · [Public reserves](https://orbit-royale.vercel.app/?play=reserves) · [Protocol and live receipts](CHAMPIONSHIP.md)
+
+Two or four players split 100 stamina across three sectors, choose one boost and commit a plan from the browser. A [Groth16 circuit](proofs/ride.circom) proves the allocations are legal. The [Soroban contract](cup/src/lib.rs) checks the proofs, scores each sector and awards a sponsored 0.1 test XLM from escrow. Entry is free. A passkey wallet can join without a BAY claim. Unlisted invites are discoverable on the public ledger. Keep your original tab open for the automatic reveal.
+
+**How to run** — Open either of the links above. To independently check two completed Cups, use Node 24 and run `npm run setup && node stellar-client/verify-cup.mjs`. No wallet or secrets are needed for verification. The downloadable code also includes a [local privacy experiment](https://orbit-royale.vercel.app/?play=lab) using sample note amounts. It cannot move live chips.
+
+**Project history** — Orbit Royale builds on our existing resort art, map and game engines. The Stellar passkey accounts, Testnet vault, hybrid settlement and proof-backed Cup are described separately so reviewers can identify the Stellar work.
+
 ## Try the hosted game
 
 1. Open the [cashier](https://orbit-royale.vercel.app/?play=cashier) in a full browser tab with a device lock and passkey support. Select **Create passkey wallet** once. Returning players use **Use existing passkey** on the same site.
 2. Claim the welcome allocation. To check the exchange first, redeem 1,000 BAY for 1 test XLM and buy the BAY back. Each transfer requires a passkey approval.
 3. Choose **Enable Testnet play**, select a BAY stack, then **Reserve**. The browser and operator commit seeds before play. The onchain grant allows 20 reservations and 10,000 BAY over 30 minutes. A single reservation supports all seven games without signing or waiting for Stellar between moves.
 4. Choose **All seven games**. Play up to 64 rounds in 12 minutes. Return to **Cashier → Settle** to credit the remaining stack. Open **Verify rounds & receipts** and download the proof before starting a new stack. After 15 minutes an unsettled stack can only recover its original stake.
-5. For multiplayer, disconnect the cashier and use practice chips. Hosted practice rooms are in memory and can split across server instances. Testnet tables are individual and poker uses Sol.
+5. Use Jockey Cup for multiplayer on Stellar. For other multiplayer modes, disconnect the cashier and use practice chips. Hosted practice rooms are in memory and can split across server instances. Testnet tables are individual and poker uses Sol.
 
 [Hybrid protocol, live receipts and verification](HYBRID.md) · [Soroban session contract](hybrid/src/lib.rs)
 
-Players can replay every completed round against the committed seeds. The operator still handles moves, timing and submission of payouts. The contracts enforce financial limits but cannot resolve disputed moves. This is an unaudited Stellar Testnet demo.
+For the original seven tables, players can replay every completed round against the committed seeds. The operator still handles moves, timing and submission of payouts. The contracts enforce financial limits but cannot resolve disputed moves. This is an unaudited Stellar Testnet demo.
 
 ## Run the local simulator
 

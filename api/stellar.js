@@ -96,13 +96,24 @@ wss.on('connection',(socket,req)=>{
      else if(m.type==='view'&&table)value=table.current()
      else{
        if(table?.locked())throw Error('Complete this round before leaving the table.')
-       if(m.type==='join'){
+       if(m.type==='limits'){
+         if(m.change)limit('controls',30)
+         value=await hybrid.limits(m.change)
+       }else if(m.type==='championship'){
+         if(m.op==='enter'&&net.player&&(await hybrid.limits()).until>Date.now())throw Error('Play break is active.')
+         if(['enter','reveal','timeout'].includes(m.op))limit('cup',90)
+         value=await net.championship(m)
+       }else if(m.type==='join'){
          if(!net.player)throw Error('Connect your wallet')
          table=await hybrid.join(m.game)
          value=table.current()
        }else if(m.type==='leave'){table=null;value=true}
        else if(m.type==='cash'){
-         if(m.action?.type==='authorize_play')limit('session',16)
+         if(m.action?.type==='authorize_play'){
+           limit('session',16)
+           const rule=await hybrid.limits()
+           m.action.limit=Math.min(rule.limit,m.action.limit??rule.limit)
+         }
          value=await net.cashier(m.action)
        }
        else if(m.type==='stack')value=await hybrid.sync()

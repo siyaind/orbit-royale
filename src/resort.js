@@ -75,6 +75,7 @@ export function resort(game,input,hero,shadow,sonic){
   <button class="glass" id="online" title="Friends and private rooms (L)" aria-keyshortcuts="L"><i></i><span>Connecting</span>${icon(UsersRound)}</button></div>
   <div id="live-marks"></div>
   <div id="play-dock">
+   ${ORBIT_TESTNET?'<button class="glass" id="jockey-dock">'+icon(Flag)+' Jockey Cup</button>':''}
    <button class="glass" id="cash-dock" aria-label="BAY Cashier">${icon(Wallet)}<span>Cashier</span></button>
    <button class="solid" id="games">${icon(Gamepad2)} Games <kbd>G</kbd></button>
   </div>
@@ -158,6 +159,7 @@ export function resort(game,input,hero,shadow,sonic){
        if(!isLive&&classic&&me.game&&active===me.game&&view){lastView=view;mount?.update(view)}
        if(newPlayer){
           newPlayer=false
+          if(ORBIT_TESTNET&&['jockey','reserves','limits','lab'].includes(gameLink))return
           const id=gameLink==='cashier'?'cup':ids.includes(gameLink)?gameLink:me.game
           if(id&&ids.includes(id)&&!game.layer)setTimeout(()=>{if(!panel)play(id,undefined,id==='cup'?new URLSearchParams(location.search).get('game')||'derby':'derby')},100)
        }
@@ -177,7 +179,7 @@ export function resort(game,input,hero,shadow,sonic){
    friends.open()
  }
  game.now=()=>isLive?counter.now():practiceClock?.now()??net.now()
- const counter=(ORBIT_TESTNET?testnet:cashier)({toast,
+ const counter=(ORBIT_TESTNET?testnet:cashier)({toast,game,
  onView:v=>{
    if(!isLive||v.game!==active)return
    lastView=v.view
@@ -345,6 +347,10 @@ export function resort(game,input,hero,shadow,sonic){
  }
  bind('#games',menu)
  bind('#cash-dock',openDesk)
+ if(ORBIT_TESTNET){
+   bind('#jockey-dock',()=>{input.cancel();counter.cup()})
+   if(['jockey','reserves','limits','lab'].includes(gameLink))setTimeout(()=>counter.cup(gameLink==='jockey'?'home':gameLink),220)
+ }
  bind('#nearby',()=>{if(near)play(near.id,near)})
  function profile(tab='player'){
     if(tab==='online'){close();openFriends();return}

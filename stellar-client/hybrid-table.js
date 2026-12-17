@@ -1,3 +1,4 @@
+import {policy,reservePolicy} from '../engine/guard.js'
 import {schedule} from './finish-job.js'
 import {randomBytes} from 'node:crypto'
 import {chainLink,deadline,engines,hash,proofResult,roundsMax,simulate,verify} from '../engine/fair.js'
@@ -62,19 +63,31 @@ export function hybridSession(net,store=stackStore()){
    }
    return info()
  }
+ async function limits(change){
+   await load()
+   const rule=policy(state?.rule,change)
+   if(change){
+     if(active(state))throw Error('Settle your stack before changing limits.')
+     await save({...state,phase:state?.phase||'failed',rule})
+   }
+   return rule
+ }
  async function open(stack,client){
    if(!Number.isSafeInteger(stack)||stack<10||stack>5000||!valid(client))throw Error('Choose 10–5,000 whole BAY.')
    await load()
    if(active(state))throw Error('An existing stack needs attention. Refresh the cashier.')
+   const prev=state?.rule
+   const pass=await net.grant?.()
+   const rule=reservePolicy(prev,stack,Number(pass?.expires))
    const secret=hex()
    const book={version:1,stack,player:net.player,root:chainLink(secret,roundsMax),client,rounds:[]}
-   await save({phase:'opening',book,secret,created:Date.now()})
+   await save({phase:'opening',rule,book,secret,created:Date.now()})
    try{
      const id=await net.reserve(stack,book.root,client,async openHash=>{await save({...state,openHash})})
      await save({...state,book:{...book,id}})
      return await sync()
    }catch(e){
-     if(!state.openHash&&!state.book.id)await save({...state,phase:'failed'})
+     if(!state.openHash&&!state.book.id)await save({...state,rule:policy(prev),phase:'failed'})
      throw e
    }
  }
@@ -119,6 +132,7 @@ export function hybridSession(net,store=stackStore()){
  async function join(game){
    await load()
    if(!Object.hasOwn(engines,game)||state?.phase!=='playing')throw Error('Open a hybrid stack in the cashier.')
+   if(state.rule&&!state.rule.games.includes(game))throw Error('Table disabled in your play limits.')
    if(state.live&&state.live.game!==game)throw Error('Resume your '+state.live.game+' round first.')
    if(Date.now()>=state.deadline*1000)throw Error('Stack expired. Refresh the cashier.')
    let round,current,last='',shownUntil=0,prior,stale=false
@@ -163,6 +177,7 @@ export function hybridSession(net,store=stackStore()){
        }
      }
      if(!action)r.moves.push([at,null])
+     if(state.rule&&out.stake>state.rule.cap)throw Error('This exceeds your per-round limit.')
      if(!out.stake)throw Error('A funded move is required.')
      let next
      if(out.done){
@@ -211,5 +226,5 @@ export function hybridSession(net,store=stackStore()){
    }
    return close(hash(state.book))
  }
- return {open,activate,sync,join,info,evidence,close,finishIdle}
+ return {limits,open,activate,sync,join,info,evidence,close,finishIdle}
 }

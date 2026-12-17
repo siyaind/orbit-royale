@@ -13,6 +13,10 @@ const {liveServer}=await import('../api/live.js')
 const play=liveServer(null)
 const server=createServer((req,res)=>{
  if(req.url==='/api/stellar')return chain.emit('request',req,res)
+ if(/^\/proofs\/[a-z0-9.]+$/i.test(req.url)){
+   res.setHeader('content-type',req.url.endsWith('.js')?'application/javascript':req.url.endsWith('.wasm')?'application/wasm':'application/octet-stream')
+   try{return res.end(readFileSync('dist'+req.url))}catch{res.statusCode=404;return res.end()}
+ }
  res.setHeader('content-type','text/html; charset=utf-8')
  res.end(readFileSync('dist/index.html'))
 })

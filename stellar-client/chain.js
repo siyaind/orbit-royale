@@ -1,3 +1,5 @@
+import {rooms,week} from './cup-board.js'
+import {scheduleCup} from './finish-job.js'
 import {recoveries} from './recovery.js'
 import {derbyHistory} from './history.js'
 import {roundCodec} from './round.js'
@@ -123,7 +125,7 @@ export function chain(origin,ask,emit,workerPlayer){
    if(a.type==='authorize_play'){
      if(raw(a.key).length!==32)throw Error('Invalid session key')
      const next=StrKey.encodeEd25519PublicKey(raw(a.key))
-     await commit({type:a.type,session:next,limit:10000})
+     await commit({type:a.type,session:next,limit:a.limit??10000})
      // A G-address must exist on Testnet for require_auth to verify it.
      // Only sponsor a fresh browser key after the passkey grant is final.
      await serial(async()=>{
@@ -150,6 +152,33 @@ export function chain(origin,ask,emit,workerPlayer){
    return status()
  }
  return {rounds:roundCodec(sponsor.rawSecretKey(),origin,vault),
+  async championship({op,id,seats,listed,lock,proof,pace}){
+    if(op==='week')return week(rpcServer)
+    if(op==='reserves'){
+      const [vault,cup]=await Promise.all([read('treasury'),read('board')])
+      return {vault,cup,now:Date.now()}
+    }
+    if(op==='race'){
+      const [race]=await rooms(rpcServer,[id])
+      if(!race)return null
+      return {...race,now:Date.now(),riders:race.riders.map(r=>({...r,lock:Buffer.from(r.lock).toString('hex')}))}
+    }
+    if(op==='waiting')return String(await bridge.read({type:'waiting',seats}))
+    if(!player)throw Error('Connect your passkey first.')
+    if(op==='seat')return String(await read('seat'))
+    if(!['enter','reveal','timeout'].includes(op))throw Error('Unknown competition action')
+    if(op==='enter'&&!session)throw Error('Enable play first.')
+    let hash
+    await commit({type:op,id,seats,listed,lock,proof,pace,session:op==='enter'?session:undefined},undefined,tx=>{hash=tx})
+    if(op==='enter'&&process.env.VERCEL){
+      try{
+        const [r]=await rooms(rpcServer,[id])
+        if(r&&r.stage<2)await scheduleCup(player,String(id),Number(r.due))
+      }catch(e){console.warn('Cup timeout will need a manual check',e.name)}
+    }
+    return {hash}
+  },
+  grant:()=>read('session'),
   record:id=>bridge.read({type:'record',id}),
   async reserve(stake,root,client,remember){
     if(!session)throw Error('Enable gameplay first.')
