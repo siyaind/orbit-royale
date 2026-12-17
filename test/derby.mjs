@@ -228,3 +228,18 @@ test('a late final Derby packet resumes in place instead of jumping over the str
  t+=600
  assert.ok(clock.now()>start+21300)
 })
+
+test('Derby holds the visible payout until buffered playback reaches the line',()=>{
+ const ctx=setup()
+ let t=0
+ const clock=derbyClock(()=>t)
+ clock.update({view:derby.view(ctx),now:t})
+ ctx.now=ctx.room.end
+ t=ctx.now+250
+ clock.update({view:derby.view(ctx),now:ctx.now})
+ assert.equal(clock.untilFinish(),2150)
+ assert.ok(clock.now()<ctx.room.end)
+ t+=2150
+ assert.equal(clock.untilFinish(),0)
+ assert.equal(clock.now(),ctx.room.end)
+})

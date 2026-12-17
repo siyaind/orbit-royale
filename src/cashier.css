@@ -66,3 +66,13 @@
 #stellar-cashier .sc-race .sc-tabs{gap:18px;padding:0;background:none}
 #stellar-cashier .or-recovery:empty{display:none}
 #stellar-cashier .or-recovery{display:grid;gap:6px}
+#stellar-cashier .or-pick,#stellar-cashier .or-stack{display:grid;gap:9px;padding:14px;background:#100d25;border:var(--line);border-radius:16px}
+#stellar-cashier .or-stack .sc-line{padding:0 0 7px;color:var(--mint)}
+#stellar-cashier .or-stack time{color:var(--gold);font-weight:650}
+#stellar-cashier .or-total {font-weight:750;font-size:27px;letter-spacing:-.04em}
+#stellar-cashier .or-links{display:flex;gap:12px}
+#stellar-cashier .sc-sizes{flex-wrap:wrap}
+#stellar-cashier .sc-sizes button{font-size:13px;min-width:55px;min-height:36px}
+#stellar-cashier .or-pass{color:var(--mint);text-align:left}
+#stellar-cashier .sc-right{align-self:start}
+#stellar-cashier .sc-right:has(.or-pass){border:var(--line);border-radius:16px;padding:14px;background:#19162f}

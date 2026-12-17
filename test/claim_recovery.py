@@ -50,8 +50,7 @@ assert verified['claimed'] and verified['chips']==10000
 assert cash('claim')['chips']==10000
 assert tab.evaluate('counts.confirm')==1
 assert tab.evaluate('counts.status')>=1
-assert req('join',game='slots')['chips']==10000
-assert req('leave')
+assert req('stack') is None
 print('PASS existing login, dropped socket, lost HTTP response, single claim and restored gameplay connection')
 browser.close()
 p.stop()

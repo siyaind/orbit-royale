@@ -1,7 +1,7 @@
 import {createServer} from 'node:http'
 import {WebSocketServer} from 'ws'
 import {chain} from '../stellar-client/chain.js'
-import {joinTable} from '../stellar-client/table.js'
+import {hybridSession} from '../stellar-client/hybrid-table.js'
 function allowed(req){
  const origin=req.headers.origin
  return !!origin&&origin===(process.env.ORBIT_ORIGIN||'https://'+process.env.VERCEL_PROJECT_PRODUCTION_URL)&&new URL(origin).host===req.headers.host
@@ -56,6 +56,7 @@ wss.on('connection',(socket,req)=>{
    send({type:'ask',n,...value})
  })
  const net=chain(req.headers.origin,ask,send)
+ const hybrid=hybridSession(net)
  const fail=e=>{
    const message=String(e.message)
    if(!process.env.VERCEL)console.warn(message.slice(0,950))
@@ -97,12 +98,20 @@ wss.on('connection',(socket,req)=>{
        if(table?.locked())throw Error('Complete this round before leaving the table.')
        if(m.type==='join'){
          if(!net.player)throw Error('Connect your wallet')
-         table=await joinTable(net,m.game,m.snapshot)
+         table=await hybrid.join(m.game)
          value=table.current()
        }else if(m.type==='leave'){table=null;value=true}
        else if(m.type==='cash'){
          if(m.action?.type==='authorize_play')limit('session',16)
          value=await net.cashier(m.action)
+       }
+       else if(m.type==='stack')value=await hybrid.sync()
+       else if(m.type==='reserve')value=await hybrid.open(m.stack,m.client)
+       else if(m.type==='activate')value=await hybrid.activate(m.salt)
+       else if(m.type==='proof')value=await hybrid.evidence()
+       else if(m.type==='settleStack'){
+         table=null
+         value=await hybrid.close(m.digest)
        }
        else if(m.type==='refund')value=await net.refund(m.id)
        else throw Error('Unknown action')

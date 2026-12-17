@@ -25,13 +25,13 @@ function keys(){
  if(sponsor.publicKey()!==config.sponsor||operatorKey.publicKey()!==config.operator)throw Error('Wrong Testnet configuration')
  return {sponsor,operatorKey}
 }
-export function chain(origin,ask,emit){
+export function chain(origin,ask,emit,workerPlayer){
  const {sponsor,operatorKey}=keys()
  const ticket=tickets(sponsor.rawSecretKey(),origin,vault)
  const bridge=createBridge({vault,sponsor,server:rpcServer,operator:operatorKey.publicKey(),maxFee:10000000})
  const salt=id=>Buffer.concat([hash(Buffer.from(origin)),raw(id)])
  const address=id=>deriveContractAddress(salt(id),sponsor.publicKey(),Networks.TESTNET)
- let player,id,session
+ let player=workerPlayer,id,session
  const read=type=>bridge.read({type,player})
  async function lookup(credential){
    const tx=new TransactionBuilder(await rpcServer.getAccount(sponsor.publicKey()),{fee:'100',networkPassphrase:Networks.TESTNET}).addOperation(new Contract(address(credential)).call('public_key')).setTimeout(60).build()
@@ -105,14 +105,14 @@ export function chain(origin,ask,emit){
   if(!player)throw Error('Sign in first')
   return serial(async()=>{
    const tx=await submitGameCall(bridge,{...a,player},{signAuth,signSession,operatorKey,claimIntent})
-   emit({type:'pending',action:a.type,hash:tx.hash,snapshot:savePending?.(tx.hash)})
+   emit({type:'pending',action:a.type,hash:tx.hash,snapshot:await savePending?.(tx.hash)})
    for(let n=0;n<40;n++){
      await wait(1300)
      const receipt=await rpcServer.getTransaction(tx.hash)
      if(receipt.status==='FAILED')throw Error('Transaction failed. Check the receipt.')
      if(receipt.status!=='SUCCESS')continue
      const value=receipt.returnValue?scValToNative(receipt.returnValue):null
-     emit({type:'receipt',action:a.type,game:a.game,stake:a.stake,payout:a.payout,id:a.type==='wager'?String(value):a.id,hash:tx.hash,ledger:receipt.ledger})
+     emit({type:'receipt',action:a.type,game:a.game,stake:a.stake,payout:a.payout,id:['wager','open'].includes(a.type)?String(value):a.id,hash:tx.hash,ledger:receipt.ledger})
      return value
    }
    throw Error('Stellar confirmation delayed. Check the transaction before retrying.')
@@ -150,6 +150,12 @@ export function chain(origin,ask,emit){
    return status()
  }
  return {rounds:roundCodec(sponsor.rawSecretKey(),origin,vault),
+  record:id=>bridge.read({type:'record',id}),
+  async reserve(stake,root,client,remember){
+    if(!session)throw Error('Enable gameplay first.')
+    return String(await commit({type:'open',stake,session,root,client},undefined,remember))
+  },
+  closeStack:(id,payout,digest,remember)=>commit({type:'close',id,payout,digest},undefined,remember),
   pending:id=>bridge.read({type:'pending',id}),
   connect,resume,claimStep,status,cashier,get player(){return player},balance:async()=>Number(await read('balance')),
   // Only called with a hash authenticated by the server's round snapshot.

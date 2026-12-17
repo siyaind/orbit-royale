@@ -1,8 +1,8 @@
 # Stellar Testnet transaction adapter
 
-In this directory, run `npm ci && npm test` with Node 22+. The nine tests run completely offline using real Stellar XDR and disposable, in-memory Ed25519 keys. Simulation responses, passkey signatures and transaction statuses in these tests are fixtures. No funds, transaction or testnet deployment are required.
+In this directory, run `npm ci && npm test` with Node 22+. The adapter tests run completely offline using real Stellar XDR and disposable, in-memory Ed25519 keys. Simulation responses, passkey signatures and transaction statuses in these tests are fixtures. No funds, transaction or testnet deployment are required.
 
-The hosted game connects [the browser](../wallet/wire.js) to [the WebSocket service](../api/stellar.js) and [Testnet bridge](chain.js). See [Testnet instructions](../STELLAR.md). The offline simulator uses its own ledger. The following section describes the lower-level adapter API and recommendations for other clients.
+The hosted game connects [the browser](../wallet/wire.js) to [the WebSocket service](../api/stellar.js) and [Testnet bridge](chain.js). The hybrid stack uses one reserve and close across games. See [Testnet instructions](../STELLAR.md) and the [verification guide](../HYBRID.md). The offline simulator uses its own ledger. The following section describes the lower-level adapter API and recommendations for other clients.
 
 ## Server integration
 

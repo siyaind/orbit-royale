@@ -1,3 +1,5 @@
+import {chainLink,hash,verify} from '../engine/fair.js'
+import {bytesToHex} from '@noble/hashes/utils.js'
 import {startAuthentication,startRegistration} from '@simplewebauthn/browser'
 const b64=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms))
@@ -10,7 +12,7 @@ export function wire(emit){
  // Keep the last server-authenticated round in this tab. Rejoin never
  // replays a player action, even when the response was lost.
  function remember(value){
-   seat={game:value.game,snapshot:value.snapshot,locked:value.locked,pending:value.pending}
+   seat={game:value.game,hybrid:!!value.hybrid,snapshot:value.snapshot,locked:value.locked,pending:value.pending}
    delete value.snapshot
    return value
  }
@@ -40,6 +42,16 @@ export function wire(emit){
      emit({type:'disconnect',resumable:!!ticket})
    }
  }
+ async function establish(){
+   // No register, grant, bet or settle request has been sent at this point.
+   for(const ms of [0,800,1800,3500]){
+     if(ms)await delay(ms)
+     if(closed)throw Error(interrupted)
+     try{return await open()}catch(e){
+       if(ms===3500||e.message.includes('expired'))throw e
+     }
+   }
+ }
  function open(){
    const ws=new WebSocket(url),waiting=new Map()
    const born=Date.now()
@@ -56,7 +68,7 @@ export function wire(emit){
        if(connection?.ws!==ws||closed)return
        connection=null
        if(recovering)return
-       if(ticket&&seat&&(!uncertain||seat.submitted)&&(!seat.locked||seat.snapshot)){
+       if(ticket&&seat&&(seat.hybrid||(!uncertain||seat.submitted)&&(!seat.locked||seat.snapshot))){
          if(!renewing)emit({type:'restoring'})
          recovering=restore(seat).finally(()=>{recovering=null})
        }else{
@@ -154,8 +166,31 @@ export function wire(emit){
      if(recovering||connection?.ws.readyState!==1)return true
    }
    if(recovering||type==='act'&&connection?.ws.readyState!==1)throw Error('Restoring your table. Please wait.')
-   if(!opening&&connection?.ws.readyState!==1)opening=open().finally(()=>{opening=null})
+   if(!opening&&connection?.ws.readyState!==1)opening=establish().finally(()=>{opening=null})
    const send=opening?await opening:connection.send
+   if(type==='openStack'){
+     const salt=bytesToHex(crypto.getRandomValues(new Uint8Array(32)))
+     const client=chainLink(salt)
+     try{localStorage.setItem('orbit-seed-'+client,salt)}catch{}
+     const reservation=await send('reserve',{client,stack:fields.stack})
+     if(reservation.client!==client||reservation.stack!==fields.stack||reservation.phase!=='reserved')throw Error('Commitment mismatch')
+     return send('activate',{salt})
+   }
+   if(type==='stack'){
+     const stack=await send('stack')
+     if(stack?.phase==='reserved'){
+       let salt
+       try{salt=localStorage.getItem('orbit-seed-'+stack.client)}catch{}
+       if(salt&&chainLink(salt)===stack.client)return send('activate',{salt})
+     }
+     return stack
+   }
+   if(type==='settleStack'){
+     const {book,record}=await send('proof')
+     const digest=book.salt?verify(book,record).digest:hash(book)
+     if(!book.salt&&book.rounds.length)throw Error('Missing seed')
+     return send('settleStack',{digest})
+   }
    if(fields.action?.type==='authorize_play'){
      const next=await crypto.subtle.generateKey('Ed25519',false,['sign','verify'])
      const raw=b64(await crypto.subtle.exportKey('raw',next.publicKey))

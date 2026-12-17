@@ -171,7 +171,7 @@ export default function mount(root,api) {
       <div class="rd-heading"><strong>Pick a winner</strong>
       <button class="rd-guide" data-action="guide" aria-label="How to play" aria-expanded="${guide}">${icon(CircleHelp)}</button>
       <button class="rd-flat" data-action="watch">${icon(Eye)} Just watch</button></div>
-      ${guide?`<div class="rd-instructions">Pick one horse to finish first over two laps. Form lists recent finishing positions, newest on the right. Multipliers include your stake. ${api.testnet?'Confirmed tickets are final. Stay at the table for settlement. Winnings go to your BAY balance.':'A ticket stays active if you leave. You can cancel before the gates close.'}</div>`:''}
+      ${guide?`<div class="rd-instructions">Pick one horse to finish first over two laps. Form lists recent finishing positions, newest on the right. Multipliers include your stake. ${api.testnet?'Confirmed tickets are final. Returns go to your play stack. Settle at the cashier to credit your wallet.':'A ticket stays active if you leave. You can cancel before the gates close.'}</div>`:''}
       <div class="rd-list">
       ${field.map(([name,skill],i)=>`<button class="rd-choice" data-horse="${i}" aria-pressed="${i===chosen}">
         ${jersey(i)}<span class="rd-horse"><strong>${name}</strong><small>${skill}</small><small>${form(i)}</small></span>
@@ -189,7 +189,7 @@ export default function mount(root,api) {
     const t=view.ticket
     const info=t?`${tag(t)} · ${names(t.horse)} · ${money(t.stake)} ${unit}`:'Spectator'
     if(phase==='result'&&!final)return `<div class="rd-ranking" role="status">
-      <div class="rd-heading"><strong>${api.testnet&&t?'Confirming on Stellar…':'Waiting for results…'}</strong><span class="rd-info">${info}</span></div>
+      <div class="rd-heading"><strong>${api.testnet&&t?'Checking the finish…':'Waiting for results…'}</strong><span class="rd-info">${info}</span></div>
       ${t?'Your ticket is being checked. No return confirmed yet.':''}</div>`
     const title=final?(t?(final.won?icon(Trophy)+' You won':'Your ticket lost'):final.winner+' wins'):phase==='gates'?'At the gate':'Running order'
     return `<div class="rd-ranking">

@@ -108,7 +108,7 @@ export function resort(game,input,hero,shadow,sonic){
     if(!me&&!live)return
     const showing=live||me
     $('#myname').textContent=visitor()
-    const asset=live||me.wallet?' BAY':' practice'
+    const asset=live?.stack?' BAY · stack':live||me.wallet?' BAY':' practice'
     $('#chips').textContent=money(showing.chips)+asset
     if(classic){
        $('#bay-stack span').textContent=money(showing.chips)+asset
@@ -199,7 +199,7 @@ export function resort(game,input,hero,shadow,sonic){
    net.refresh()
  },openGame:id=>{
    if(panel)leave()
-   if(!panel)play(id)
+   if(!panel){if(id==='games')menu();else play(id)}
  }})
  const desk={id:'cup'}
  function openDesk(){
@@ -301,12 +301,12 @@ export function resort(game,input,hero,shadow,sonic){
     if(busy||active||!ids.includes(id))return
     if(!live&&!net.online){toast('Connecting to the resort. Try again shortly.');return}
     if(counter.busy){toast('Please wait for the cashier.');return}
-    if(live&&!counter.canPlay())return openDesk()
+    if(live&&(!counter.canPlay()||live.stack?.game&&live.stack.game!==id))return openDesk()
     busy=true
     isLive=!!live
     if(isLive)box.dataset.testnet='1'
     const [title,,sym,load]=places[id]
-    const root=frame(id,title,isLive?'Stellar Testnet · BAY':me.wallet?'Stellar · local BAY':'Guest · practice chips',sym)
+    const root=frame(id,title,isLive?'Play stack · Testnet':me.wallet?'Stellar · local BAY':'Guest · practice chips',sym)
     const api={testnet:isLive,world:game,now:game.now,me:()=>live?{...me,chips:live.chips}:me,close:()=>leave(),
        sound:s=>sonic[s]?.(),
        async send(action){

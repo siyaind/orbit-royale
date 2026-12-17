@@ -3,7 +3,7 @@ import {setTimeout as delay} from 'node:timers/promises'
 // Fresh simulations fetch the new sponsor sequence. Never replay an accepted
 // or ambiguous submission. Passkey prompts are never repeated automatically.
 export async function submitGameCall(bridge,action,signers,pause=delay){
- const automatic=['wager','settle','refund'].includes(action.type)
+ const automatic=['wager','settle','refund','open','close'].includes(action.type)
  for(let attempt=0;;attempt++){
    const tx=await bridge.sign(action,signers)
    const r=await bridge.submit(tx)

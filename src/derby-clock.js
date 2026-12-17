@@ -39,5 +39,8 @@ export function derbyClock(time=()=>performance.now()){
      nextAt=Math.max(confirmedAt+1,t+track.next-v.now)
    }
  }
- return {update,now}
+ // The server confirms a result before buffered playback crosses the line.
+ // Keep the balance and the verification notice in sync with the camera.
+ const untilFinish=()=>Math.max(0,track.end+2400-anchor-time())
+ return {update,now,untilFinish}
 }

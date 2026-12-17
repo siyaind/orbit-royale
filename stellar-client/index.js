@@ -1,5 +1,6 @@
 import {Address,Asset,Contract,Networks,TransactionBuilder,Operation,StrKey,authorizeEntry,nativeToScVal,scValToNative,rpc} from '@stellar/stellar-sdk'
 
+import hybrid from './hybrid.json' with {type:'json'}
 export const network=Networks.TESTNET
 export const nativeId=Asset.native().contractId(network)
 export const games=Object.freeze(['derby','slots','poker','blackjack','roulette','craps','baccarat'])
@@ -29,6 +30,25 @@ function spec(id,a,operator){
    if(method==='buy')children.push(new Contract(nativeId).call('transfer',account(),addr(id),nativeToScVal(BigInt(a.amount)*10000n,{type:'i128'})))
    signers=[a.player];break
  case 'authorize_play':if(a.limit>10000)throw Error('Gameplay budget exceeds 10,000 BAY');args=[account(),session(),chips(a.limit)];signers=[a.player];break
+ case 'record':case 'open':case 'close':{
+   if(id!==hybrid.vault)throw Error('Hybrid contract belongs to another vault')
+   target=hybrid.contract.value
+   const digest=v=>{
+     if(!/^[0-9a-f]{64}$/.test(v))throw Error('Invalid commitment')
+     return nativeToScVal(Buffer.from(v,'hex'))
+   }
+   if(a.type==='record'){args=[bet(a.id)];read=true;break}
+   if(a.type==='open'){
+     args=[account(),session(),chips(a.stake),digest(a.root),digest(a.client)]
+     signers=[a.session,operator]
+     children=[new Contract(id).call('wager',account(),nativeToScVal(1,{type:'u32'}),chips(a.stake))]
+   }else{
+     args=[bet(a.id),chips(a.payout,0),digest(a.digest)]
+     signers=[operator]
+     children=[new Contract(id).call('settle',args[0],args[1])]
+   }
+   break
+ }
  case 'wager':
    session()
    if(!games.includes(a.game))throw Error('Unknown game')
@@ -116,7 +136,7 @@ export function createBridge({vault,operator,sponsor,server=new rpc.Server('http
    for(const entry of entries){
      const key=who(entry), nonce=entry.credentials.address.nonce
      let auth
-     if(key===a.session&&a.type==='wager'&&signSession){
+     if(key===a.session&&['wager','open'].includes(a.type)&&signSession){
        auth=await signSession(entry,deadline)
      }else if(key===a.player&&key!==operator){
        if(typeof signAuth!=='function')throw Error('Passkey approval required')
