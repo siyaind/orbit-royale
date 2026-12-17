@@ -143,7 +143,7 @@ export function createBridge({vault,operator,sponsor,server=new rpc.Server('http
    const tx=TransactionBuilder.fromXDR(envelope,network)
    if(tx.source!==payer||Buffer.from(tx.hash()).toString('hex')!==hash||tx.signatures.length!==1||!sponsor.verify(tx.hash(),tx.signatures[0].signature.value))throw Error('Invalid sponsored envelope')
    const r=await server.sendTransaction(tx)
-   return {hash,status:r.status}
+   return {hash,status:r.status,reason:r.errorResult?.result?.type}
  }
  return {read,sign,submit,receipt}
 }

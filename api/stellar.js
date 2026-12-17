@@ -38,7 +38,7 @@ wss.on('connection',(socket,req)=>{
    if(!table||busy)return
    busy=true
    try{const view=await table.tick();if(view)send({type:'view',...view})}
-   catch(e){table=null;send({type:'failure',error:fail(e)})}
+   catch(e){table=null;send({type:'failure',roundClosed:true,error:fail(e)})}
    finally{busy=false}
  },240)
  socket.on('close',()=>{clearInterval(tick);pending?.finish(null)})

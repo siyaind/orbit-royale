@@ -1,10 +1,17 @@
 import assert from 'node:assert/strict'
+import {readFile} from 'node:fs/promises'
 import {Address,Networks,scValToNative,TransactionBuilder} from '@stellar/stellar-sdk'
 import {rpcServer as rpc} from './network.mjs'
 import {games} from './index.js'
 import record from './receipts.json' with {type:'json'}
 import config from './testnet.json' with {type:'json'}
 assert.equal((await rpc.getNetwork()).passphrase, Networks.TESTNET)
+for(const [id,name] of [[config.vault.value,'bay_vault'],[record.player,'orbit_passkey']]){
+ const deployed=await rpc.getContractWasmByContractId(id)
+ const expected=await readFile(new URL('../stellar/artifacts/'+name+'.wasm',import.meta.url))
+ assert(Buffer.from(deployed).equals(expected),name+' contract differs from checked-in build')
+ console.log('Verified deployed code',name)
+}
 const seen=new Set(),bets=new Map()
 let chips=0
 for(const r of [config.vault,config.fund,config.account,...record.transactions]){

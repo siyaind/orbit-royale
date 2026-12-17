@@ -1,6 +1,7 @@
 import {Keypair,StrKey,Operation,Contract,Networks,TransactionBuilder,hash,authorizeEntry,scValToNative,xdr,rpc} from '@stellar/stellar-sdk'
 import {setTimeout as wait} from 'node:timers/promises'
 import {rpcServer,send,create,addr,native} from './network.mjs'
+import {submitGameCall} from './submit.js'
 import {createBridge} from './index.js'
 import {identify,compactSignature,deriveContractAddress} from '../wallet/passkey.js'
 import config from './testnet.json' with {type:'json'}
@@ -70,9 +71,7 @@ export function chain(origin,ask,emit){
  async function commit(a){
   if(!player)throw Error('Sign in first')
   return serial(async()=>{
-   const tx=await bridge.sign({...a,player},{signAuth,signSession,operatorKey})
-   const r=await bridge.submit(tx)
-   if(!['PENDING','DUPLICATE'].includes(r.status))throw Error('Stellar submission '+r.status)
+   const tx=await submitGameCall(bridge,{...a,player},{signAuth,signSession,operatorKey})
    emit({type:'pending',action:a.type,hash:tx.hash})
    for(let n=0;n<40;n++){
      await wait(1300)

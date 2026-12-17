@@ -49,3 +49,27 @@ test('declined wager cannot advance a reel or reveal a result',async()=>{
  await assert.rejects(table.act({type:'spin',stake:10,rev:0}),/declined/)
  assert.deepEqual(table.current().view,{rev:0,last:null})
 })
+
+import {submitGameCall} from '../stellar-client/submit.js'
+test('sponsor collisions rebuild the same settlement after explicit rejection only',async()=>{
+ const calls=[],queue=[{status:'TRY_AGAIN_LATER'},{status:'ERROR',reason:'txBadSeq'},{status:'PENDING'}]
+ const action={type:'settle',id:'16',payout:10}
+ const bridge={sign:async a=>({hash:calls.push({...a})}),submit:async()=>queue.shift()}
+ const tx=await submitGameCall(bridge,action,{},async()=>{})
+ assert.equal(tx.hash,3)
+ assert.deepEqual(calls,[action,action,action])
+})
+test('ambiguous writes, duplicates and passkey approvals never trigger another signature',async()=>{
+ for(const status of ['timeout','DUPLICATE','ERROR','TRY_AGAIN_LATER']){
+   let count=0
+   const bridge={sign:async()=>({hash:++count}),submit:async()=>{
+     if(status==='timeout')throw Error('timeout')
+     return {status}
+   }}
+   const type=status==='TRY_AGAIN_LATER'?'redeem':'wager'
+   const result=submitGameCall(bridge,{type},{},async()=>{})
+   if(status==='DUPLICATE')await result
+   else await assert.rejects(result)
+   assert.equal(count,1)
+ }
+})

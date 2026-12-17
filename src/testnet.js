@@ -56,7 +56,14 @@ export function testnet({toast,refresh,openGame,onView,onChange,onLost}){
    const current=wire(m=>{
      if(current!==socket)return
      if(m.type==='view')return apply(m)
-     if(m.type==='failure'){notify(m.error);return}
+     if(m.type==='failure'){
+       if(m.roundClosed){
+         locked=false;active='';onLost();onChange(state)
+         render();dialog.showModal()
+         notify(m.error+' Check your receipts and recover any unsettled stake after 15 minutes.')
+       }else notify(m.error)
+       return
+     }
      if(m.type==='disconnect'){
        state=null;locked=false;socket=null;active='';pending=[];history=[];onLost();render();notify('Connection closed. Use your existing passkey to reconnect.');return
      }
