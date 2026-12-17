@@ -1,0 +1,15 @@
+.env*
+.bay*
+**/node_modules/**
+**/target/**
+**/.cargo-home/**
+**/.rustup/**
+stellar/
+account/
+test/
+**/*.log
+**/*.pem
+**/*.key
+dist/
+**/__pycache__/**
+.git/

@@ -1,0 +1,50 @@
+#orbit-lobby{width:740px;color:#fffafa;background:radial-gradient(ellipse at top left,#4b2c58,transparent 60%),#19162f;border:1px solid #f9e3ff45;box-shadow:0 20px 80px #0d071ea8;--mint:#8ff1dc;font-size:15px}
+#orbit-lobby::backdrop{background:#100a21a8;backdrop-filter:blur(7px)}
+#orbit-lobby :is(.ol-flex,h3,li){display:flex;align-items:center;gap:9px}
+#orbit-lobby .ol-flex{justify-content:space-between}
+#orbit-lobby h2{font-size:31px;margin:2px 0 0;letter-spacing:-.04em}
+#orbit-lobby h3{font-size:19px;margin:0 0 9px}
+#orbit-lobby h3 svg{color:var(--gold)}
+#orbit-lobby .ol-columns{display:grid;grid-template-columns:45% 1fr;gap:23px;margin-top:17px}
+#orbit-lobby section{min-width:0}
+#orbit-lobby .ol-card{background:linear-gradient(140deg,#fff1,#0e0b2366);border:1px solid #ffe3fe38;border-radius:18px;padding:18px}
+#orbit-lobby button{border:1px solid #ffffff2e;background:#ffffff0e;gap:6px;padding:8px 11px;min-height:42px;font-weight:600;border-radius:12px}
+#orbit-lobby button:hover{border-color:var(--gold)}
+#orbit-lobby button:disabled{opacity:.5;cursor:wait}
+#orbit-lobby .ol-card button{width:100%;margin-top:9px}
+#orbit-lobby .ol-primary{background:linear-gradient(125deg,#ffe29d,#ffbd78);color:#2c1931}
+#orbit-lobby [data-op=join]{background:#1b424b;color:var(--mint);border-color:#61dfc287}
+#orbit-lobby [data-op=close]{border-radius:50%;width:42px}
+#orbit-lobby svg{width:18px;height:18px}
+#orbit-lobby form{margin:18px 0 0;border-top:1px solid #fff2;padding-top:15px}
+#orbit-lobby #ol-invite,#orbit-lobby code{display:block;user-select:text;background:#100c26;border:1px solid #ffffff30;font:inherit;font-size:16px;width:100%;margin-top:8px;color:white;padding:11px 10px;border-radius:10px}
+#orbit-lobby input::placeholder{color:#b4abc7}
+#orbit-lobby input:focus{outline:2px solid var(--mint)}
+#orbit-lobby code{font:600 15px/1.5 monospace;text-align:center;letter-spacing:.04em;color:var(--gold);white-space:pre-wrap;text-wrap:balance}
+#orbit-lobby small{display:block;color:#cdc5dc;line-height:1.4;font-size:13px}
+#orbit-lobby .ol-card small{margin-top:13px}
+#orbit-lobby .ol-error:not(:empty){color:#ffacac;font-size:14px;margin-top:10px;overflow-wrap:anywhere}
+#orbit-lobby .ol-members{display:flex;flex-direction:column;padding:7px 0 0}
+#orbit-lobby .ol-members h3 span{margin-left:auto;background:#66eedc15;color:var(--mint);border-radius:30px;font:600 14px Outfit,sans-serif;padding:4px 12px}
+#orbit-lobby ul{flex:1 0 auto;padding:0;margin:0 0 14px;max-height:280px;overflow:auto;scrollbar-width:thin}
+#orbit-lobby li{padding:9px 2px;border-bottom:1px solid #ffffff1c}
+#orbit-lobby li i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:hsl(var(--tone) 36% 36%);font-style:normal;font-weight:700;border:1px solid #ffffff30}
+#orbit-lobby li div{min-width:0;flex:1;overflow-wrap:anywhere}
+#orbit-lobby li button{color:var(--mint);font-size:14px}
+#orbit-lobby .ol-members p{font-size:14px}
+@media(max-width:630px){
+ #orbit-lobby{max-width:calc(100vw - 14px);max-height:calc(100dvh - 18px);padding:16px}
+ #orbit-lobby .ol-columns{grid-template-columns:1fr;gap:12px}
+ #orbit-lobby .ol-card{padding:14px}
+ #orbit-lobby form{margin-top:12px;padding-top:10px}
+ #orbit-lobby h2{font-size:26px}
+ #orbit-lobby ul{max-height:none}
+}
+#orbit-lobby .ol-error.success{color:var(--mint)}
+#orbit-expired{max-width:min(400px,92vw);padding:24px}
+#orbit-expired h2{margin:0}
+#orbit-expired button{width:100%;padding:12px;border-radius:12px}
+
+#orbit-lobby .ol-mute{display:flex;gap:8px;align-items:center;color:#e1d9e7;font-size:14px;cursor:pointer;margin-bottom:14px}
+#ol-mute{accent-color:var(--mint);height:16px;width:16px;margin:0}
+#orbit-lobby .ol-card .ol-network{margin:-4px 0 12px;color:var(--mint)}

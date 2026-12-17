@@ -1,0 +1,63 @@
+#stellar-cashier{width:760px;padding:clamp(15px,3vw,28px);border:1px solid #f5dbff44;background:radial-gradient(ellipse at top left,#412858,transparent 65%),#16142c;color:#fffbf9;box-shadow:0 20px 90px #09051e99;--mint:#91eed8;--line:1px solid #e5d6ff24;font-size:15px;font-variant-numeric:tabular-nums}
+#stellar-cashier::backdrop{background:#08091f90;backdrop-filter:blur(8px)}
+#stellar-cashier .sc-head,#stellar-cashier .sc-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#stellar-cashier h2,#stellar-cashier h3{margin:0;line-height:1.13;letter-spacing:-.035em}
+#stellar-cashier h2{font-size:32px;margin-top:3px}
+#stellar-cashier h3{font-size:23px}
+#stellar-cashier button{background:#ffffff0e;border:var(--line);font-weight:600;border-radius:12px;gap:7px;min-height:43px;padding:8px 11px;line-height:1.15}
+#stellar-cashier svg{width:18px;height:18px}
+#stellar-cashier button.sc-close{border-radius:50%;width:43px}
+#stellar-cashier button:disabled{opacity:.52;cursor:default}
+#stellar-cashier button:hover:not(:disabled){filter:brightness(1.12);border-color:#ffdb91}
+#stellar-cashier .sc-gold{background:linear-gradient(115deg,#ffe99b,#ffbb70);color:#37203a;font-size:16px;min-height:48px}
+#stellar-cashier .sc-teal{background:#194246;color:var(--mint);border-color:#4cb7a8}
+#stellar-cashier .sc-link{color:var(--mint);border:0;background:transparent;min-height:35px}
+#stellar-cashier .sc-grid{display:grid;grid-template-columns:43% 1fr;gap:20px;margin-top:20px}
+#stellar-cashier .sc-left,#stellar-cashier .sc-right{display:flex;flex-direction:column;gap:11px;min-width:0}
+#stellar-cashier .sc-left{border-right:var(--line);padding-right:20px}
+#stellar-cashier .sc-card{background:radial-gradient(circle at 110% 6%,transparent 22%,#ffc87d4a 22.5%,transparent 23%,transparent 26%,#ffc87d61 26.5%,transparent 27%,transparent 30%,#ffc87d88 30.5%,transparent 31%),linear-gradient(135deg,#463463,#201c3a 66%,#804655);border:1px solid #ffd48960;border-radius:19px;padding:18px;box-shadow:inset 0 1px 0 #fff2,0 6px 14px #10071238}
+#stellar-cashier .sc-card span{display:flex;gap:7px;align-items:center;font-weight:600}
+#stellar-cashier .sc-card span:first-child,#stellar-cashier .sc-balance{color:#ffda8a}
+#stellar-cashier .sc-balance{font-size:clamp(29px,4.2vw,40px);letter-spacing:-.04em;font-weight:750;overflow-wrap:anywhere;margin:3px 0}
+#stellar-cashier .sc-address,#stellar-cashier .sc-card small{font-size:12px;letter-spacing:.045em;color:#ede7ff;min-height:29px;margin-top:14px;padding:4px 8px}
+#stellar-cashier .sc-address svg{height:13px;width:13px}
+#stellar-cashier small,#stellar-cashier footer,#stellar-cashier .sc-status{color:#c6c1da;line-height:1.4;font-size:13px;display:block}
+#stellar-cashier .sc-status{color:var(--mint);text-align:center;overflow-wrap:anywhere;user-select:text;font-size:15px}
+#stellar-cashier .sc-status:not(:empty){margin-top:12px}
+#stellar-cashier footer{text-align:center;border-top:var(--line);padding-top:11px;margin-top:13px;font-size:12px}
+#stellar-cashier .sc-nav,#stellar-cashier .sc-tabs,#stellar-cashier .sc-sizes{display:flex;gap:4px}
+#stellar-cashier .sc-nav{margin-bottom:6px}
+#stellar-cashier .sc-tabs{padding:4px;background:#0d0923;border-radius:13px}
+#stellar-cashier :is(.sc-nav,.sc-tabs,.sc-sizes) button{flex:1;font-size:14px;padding:5px;min-height:36px}
+#stellar-cashier :is(.sc-nav,.sc-tabs) button{background:transparent;border-color:transparent}
+#stellar-cashier .sc-nav .chosen{background:#efd4ff1a;color:#ffda8a}
+#stellar-cashier .sc-tabs .chosen{background:#54406a;color:#fff}
+#stellar-cashier .sc-input{display:flex;align-items:center;gap:4px;border:var(--line);padding:7px 12px;background:#100c25;border-radius:12px;color:var(--gold)}
+#stellar-cashier .sc-input:focus-within{border-color:var(--gold)}
+#stellar-cashier input{font:inherit;font-weight:700;font-size:24px;background:none;color:white;border:none;outline:none;min-width:0;width:100%;user-select:text}
+#stellar-cashier .sc-line{padding:7px 0;border-bottom:var(--line);color:#d6d0ec}
+#stellar-cashier strong{text-align:right}
+#stellar-cashier .sc-line strong{color:#fff}
+#stellar-cashier .sc-ledger{max-height:300px;overflow:auto}
+#stellar-cashier .sc-ledger span{text-transform:capitalize}
+#stellar-cashier .sc-ratio{color:var(--mint);font-size:29px;font-weight:700}
+#stellar-cashier .is-error{color:#ff9ca7}
+@media(max-width:680px){
+ #stellar-cashier{max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
+ #stellar-cashier .sc-grid{grid-template-columns:1fr;gap:13px;margin-top:13px}
+ #stellar-cashier .sc-left{border:0;padding:0;gap:7px}
+ #stellar-cashier .sc-right{gap:8px}
+ #stellar-cashier .sc-card{padding:13px;position:relative}
+ #stellar-cashier .sc-card span{font-size:13px}
+ #stellar-cashier .sc-address,#stellar-cashier .sc-card small{position:absolute;right:9px;top:8px;margin:0;font-size:10px}
+ #stellar-cashier .sc-nav button{gap:3px;font-size:13px}
+ #stellar-cashier h2{font-size:26px}
+ #stellar-cashier .sc-status:not(:empty){position:sticky;bottom:0;background:#221d3a;padding:8px;border-radius:10px}
+}
+@media(max-width:374px){#stellar-cashier .sc-nav svg{display:none}}
+#stellar-cashier .sc-check{display:flex;align-items:center;gap:6px;font-weight:600;color:var(--mint)}
+#stellar-cashier .or-link{color:var(--mint);display:flex;align-items:center;gap:6px;font-size:14px;padding:5px 0;text-decoration:none}
+#stellar-cashier .or-link svg{width:14px;height:14px}
+#stellar-cashier .or-receipts{max-height:135px;overflow:auto}
+#bay-box[data-testnet] [data-pk=join],#bay-box[data-testnet] .pk-lobby ~ .pk-note{display:none}
+#bay-box[data-testnet] .pk-actions [data-pk=bot]{background:var(--gold);color:#211934}

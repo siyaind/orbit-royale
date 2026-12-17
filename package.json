@@ -1,0 +1,32 @@
+{
+  "name": "orbit-royale",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && node server.mjs",
+    "testnet": "ORBIT_TESTNET=1 npm run build && node stellar-client/dev.mjs",
+    "dev": "npm start",
+    "setup": "npm ci && npm ci --prefix wallet && npm ci --prefix stellar-client",
+    "local": "npm run setup && npm start",
+    "test": "node --test test/*.mjs",
+    "verify": "npm run build && npm test && npm test --prefix wallet && npm test --prefix stellar-client",
+    "test:friends": "python3 test/tabs.py && python3 test/friends.py",
+    "test:browser": "python3 test/cashier.py",
+    "test:soroban": "(cd stellar && ./check.sh) && BAY_CHECK_RUST=1 node --test test/bank.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "5.2.8",
+    "ioredis": "^6.1.1",
+    "lucide": "0.552.0",
+    "three": "0.180.0",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.7"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

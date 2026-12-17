@@ -1,0 +1,22 @@
+{
+  "upload": {
+    "hash": "4eb37446231e2d753cdc4ca12318f68d54a557058911d72fef0a386ce359ffae",
+    "ledger": 6292447
+  },
+  "vault": {
+    "hash": "efdf74f7e7ee27e8f44d40bb43b6bec9bf5210dea9dd0a6fd4e39a9ee29c703a",
+    "ledger": 6292449,
+    "value": "CBL3KFXSJLYPBDBJ4OWI75BNTPROOMXKYACPN44KTM73JNWMJXCKKZSY"
+  },
+  "fund": {
+    "hash": "0ac2e6f3832205bda1e75833fdcea73794abba708acb35e5294d31b374cdcb4b",
+    "ledger": 6292451
+  },
+  "account": {
+    "hash": "c7de19675dca3c8529ec4a5a1cd41084e51eead601546f8fd836ab8e2d373fe8",
+    "ledger": 6292505,
+    "wasm": "05e8cbc70ede988228cc1c864e9fae614870df11b819e20f38fff3c5fb694036"
+  },
+  "sponsor": "GCVIYIYOBAKVOOLYEOXN2QUXZQN3NSM6HH73YQENPHWC6WUWT5PUX4BV",
+  "operator": "GANRJ4MPTMKZVGWMNZD6ALGO6Z5LVDFAYCZ2FJFKPH7YCHMCFYAUAFGO"
+}

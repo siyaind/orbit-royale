@@ -1,0 +1,1 @@
+{"name":"orbit-royale-stellar-client","private":true,"type":"module","scripts":{"test":"node --test"},"dependencies":{"@stellar/stellar-sdk":"^17.5.0"}}

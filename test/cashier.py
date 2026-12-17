@@ -1,0 +1,72 @@
+from playwright.sync_api import sync_playwright,expect
+import os, re, sys
+expect.set_options(timeout=25000)
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+ p=b.new_page(viewport={'width':820,'height':660},reduced_motion='reduce')
+ errors=[]
+ p.on('pageerror',lambda e:errors.append(str(e)))
+ p.on('response',lambda r:print('HTTP',r.url,r.status) if r.status>=400 else None)
+ c=p.context.new_cdp_session(p)
+ c.send("WebAuthn.enable")
+ c.send("WebAuthn.addVirtualAuthenticator",{"options":{"protocol":"ctap2","transport":"internal","hasResidentKey":True,"hasUserVerification":True,"isUserVerified":True,"automaticPresenceSimulation":True}})
+ p.set_default_timeout(45000)
+ def cash(id):
+  p.locator('[data-cash="'+id+'"]').click()
+  print('clicked',id,flush=True)
+ try:
+  p.goto('http://localhost:'+os.getenv('PORT','3317'))
+  expect(p.locator('#chips')).to_contain_text('practice',timeout=60000)
+  if os.getenv('QA_SCREEN'):p.screenshot(path='/tmp/bay-plaza.png')
+  p.locator('#cash-dock').click()
+  cash('register')
+  cash('claim')
+  expect(p.locator('.sc-balance')).to_have_text('10,000')
+  expect(p.locator('#chips')).to_contain_text('10,000 BAY')
+  cash('redeem')
+  if os.getenv('QA_SCREEN'):p.screenshot(path='/tmp/bay-counter.png')
+  cash('trade')
+  expect(p.locator('.sc-balance')).to_have_text('9,000')
+  cash('buy')
+  cash('trade')
+  expect(p.locator('.sc-balance')).to_have_text('10,000')
+  cash('faucet')
+  expect(p.locator('.sc-card')).to_contain_text('10,000 local XLM')
+  cash('enable')
+  expect(p.locator('#online')).to_contain_text('online')
+  cash('play')
+  p.locator('[data-chip="10"]').click()
+  p.locator('.ss-spin').click()
+  expect(p.locator('.ss-status')).not_to_contain_text('Choose your stake')
+  p.wait_for_timeout(3500)
+  p.locator('#bay-stack').click()
+  cash('history')
+  expect(p.locator('.sc-ledger')).to_contain_text(re.compile('slots',re.I))
+  if os.getenv('CHECK_RUST'):
+   cash('audit')
+   expect(p.locator('.sc-status')).to_contain_text('Soroban replay matched',timeout=160000)
+   print(p.locator('.sc-status').inner_text())
+  cash('vault')
+  print(p.locator('.sc-right').inner_text()[:370])
+  cash('logout')
+  cash('login')
+  cash('exchange')
+  expect(p.locator('[data-cash=trade]')).to_be_visible()
+  expect(p.locator('[data-cash=claim]')).to_have_count(0)
+  cash('close')
+  p.locator('#exit-play').click(timeout=2000) if p.locator('#exit-play').is_visible() else None
+  if os.getenv('WALLET_ONLY'):
+   assert not errors, errors
+   sys.exit(0)
+  for game in ['blackjack','derby','poker','roulette','baccarat','craps','slots']:
+   p.locator('#games').click()
+   p.locator('[data-play='+game+']').click()
+   expect(p.locator('#bay-screen')).to_have_attribute('data-view',game)
+   expect(p.locator('.play-body > :first-child:not(.bay-wait)')).to_be_visible()
+   p.locator('#exit-play').click()
+   print('played view',game)
+  assert not errors, errors
+ finally:
+  print('errors',errors,p.locator('body').inner_text()[-530:])
+  if os.getenv('QA_SCREEN'):p.screenshot(path='/tmp/stellar-qa.png')
+  b.close()
