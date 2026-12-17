@@ -1,4 +1,5 @@
-import {Keypair,StrKey,Operation,Contract,Networks,TransactionBuilder,hash,authorizeEntry,scValToNative,xdr,rpc} from '@stellar/stellar-sdk'
+import {tickets} from './ticket.js'
+import {buildAuthorizationEntryPreimage,Keypair,StrKey,Operation,Contract,Networks,TransactionBuilder,hash,authorizeEntry,scValToNative,xdr,rpc} from '@stellar/stellar-sdk'
 import {setTimeout as wait} from 'node:timers/promises'
 import {rpcServer,send,create,addr,native} from './network.mjs'
 import {submitGameCall} from './submit.js'
@@ -23,6 +24,7 @@ function keys(){
 }
 export function chain(origin,ask,emit){
  const {sponsor,operatorKey}=keys()
+ const ticket=tickets(sponsor.rawSecretKey(),origin,vault)
  const bridge=createBridge({vault,sponsor,server:rpcServer,operator:operatorKey.publicKey(),maxFee:10000000})
  const salt=id=>Buffer.concat([hash(Buffer.from(origin)),raw(id)])
  const address=id=>deriveContractAddress(salt(id),sponsor.publicKey(),Networks.TESTNET)
@@ -47,7 +49,33 @@ export function chain(origin,ask,emit){
    }
    id=auth.id
    player=target
-   return status()
+   return {...await status(),ticket:ticket.seal('login',{id},3600)}
+ }
+ function resume(token,publicKey){
+   if(player)throw Error('Already signed in')
+   id=ticket.open('login',token).id
+   player=address(id)
+   // Wagers still need the browser key signature and the vault checks its grant.
+   if(publicKey&&raw(publicKey).length===32)session=StrKey.encodeEd25519PublicKey(raw(publicKey))
+ }
+ function approval(digest){
+   return {challenge:Buffer.from(digest).toString('base64url'),rpId:new URL(origin).hostname,userVerification:'required',allowCredentials:[{id,type:'public-key'}]}
+ }
+ async function claimStep(body){
+   resume(body.ticket,body.key)
+   if(body.step==='status'||await read('claimed'))return {value:await status()}
+   if(body.step==='prepare'){
+     const {entry,deadline}=await bridge.claimIntent(player)
+     const digest=hash(buildAuthorizationEntryPreimage(entry,deadline,Networks.TESTNET).toXdr())
+     const intent=ticket.seal('claim',{player,deadline,xdr:entry.toXdr('base64')},95)
+     return {options:approval(digest),intent}
+   }
+   if(body.step!=='confirm')throw Error('Unknown claim step')
+   const saved=ticket.open('claim',body.intent)
+   if(saved.player!==player||body.approval?.id!==id)throw Error('Use the original passkey')
+   const entry=xdr.SorobanAuthorizationEntry.fromXdr(saved.xdr,'base64')
+   await commit({type:'claim'},{entry,deadline:saved.deadline})
+   return {value:await status()}
  }
  async function status(){
    if(!player)throw Error('Sign in with a passkey')
@@ -56,7 +84,7 @@ export function chain(origin,ask,emit){
  }
  async function signAuth(entry,expiry){
    return authorizeEntry(entry,async(_,digest)=>{
-     const a=await ask({kind:'approval',options:{challenge:Buffer.from(digest).toString('base64url'),rpId:new URL(origin).hostname,userVerification:'required',allowCredentials:[{id,type:'public-key'}]}})
+     const a=await ask({kind:'approval',options:approval(digest)})
      if(a.id!==id)throw Error('Use the original passkey')
      const r=a.response
      return {signatureScVal:xdr.ScVal.scvVec([bytes(raw(r.authenticatorData)),bytes(raw(r.clientDataJSON)),bytes(compactSignature(raw(r.signature)))])}
@@ -68,10 +96,10 @@ export function chain(origin,ask,emit){
       return {publicKey:session,signature:raw(reply)}
    },expiry,Networks.TESTNET)
  }
- async function commit(a){
+ async function commit(a,claimIntent){
   if(!player)throw Error('Sign in first')
   return serial(async()=>{
-   const tx=await submitGameCall(bridge,{...a,player},{signAuth,signSession,operatorKey})
+   const tx=await submitGameCall(bridge,{...a,player},{signAuth,signSession,operatorKey,claimIntent})
    emit({type:'pending',action:a.type,hash:tx.hash})
    for(let n=0;n<40;n++){
      await wait(1300)
@@ -116,7 +144,7 @@ export function chain(origin,ask,emit){
    else if(a.type!=='status')throw Error('Unknown operation')
    return status()
  }
- return {connect,status,cashier,get player(){return player},balance:async()=>Number(await read('balance')),
+ return {connect,resume,claimStep,status,cashier,get player(){return player},balance:async()=>Number(await read('balance')),
   wager:async(game,stake)=>{
     if(!session)throw Error('Enable Testnet gameplay first.')
     return String(await commit({type:'wager',game,stake,session}))

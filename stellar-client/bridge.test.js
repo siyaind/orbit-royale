@@ -120,3 +120,29 @@ test('network mismatch blocks read, receipt and submission. Source substitution 
  await assert.rejects(b.receipt('a'.repeat(64)),/Testnet/)
  await assert.rejects(b.submit({}),/Testnet/)
 })
+
+import {tickets} from './ticket.js'
+
+test('resume and claim proofs are time-limited and bound to this site, vault and purpose',()=>{
+ const secret=Buffer.alloc(32,1),origin='https://app.example'
+ const codec=tickets(secret,origin,vault)
+ const token=codec.seal('login',{id:'credential'},3600)
+ assert.deepEqual(tickets(secret,origin,vault).open('login',token),{id:'credential'})
+ assert.throws(()=>codec.open('claim',token))
+ assert.throws(()=>codec.open('login','a'+token))
+ assert.throws(()=>codec.open('login',codec.seal('login',{},-1)))
+ assert.throws(()=>tickets(secret,origin,player).open('login',token))
+ assert.throws(()=>tickets(secret,origin+'/other',vault).open('login',token))
+ assert.throws(()=>tickets(Buffer.alloc(32),origin,vault).open('login',token))
+})
+
+test('reconnecting cannot change the planned claim into a different vault action',async()=>{
+ const action={type:'claim',player}
+ const b=createBridge({vault,sponsor,operator,server:mock([entry(player,call(action))])})
+ const claimIntent=await b.claimIntent(player)
+ assert.equal(claimIntent.deadline,1024)
+ await assert.rejects(b.sign({...action,type:'revoke'},{claimIntent}),/welcome claim/)
+ await assert.rejects(b.sign(action,{claimIntent:{...claimIntent,deadline:1000}}),/expired/)
+ await assert.rejects(b.sign(action,{claimIntent:{...claimIntent,entry:entry(player,call({type:'revoke',player}))}}),/authorization tree/)
+ await assert.rejects(b.sign(action,{claimIntent}),/Passkey approval required/)
+})

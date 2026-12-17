@@ -2,11 +2,38 @@ import {createServer} from 'node:http'
 import {WebSocketServer} from 'ws'
 import {chain} from '../stellar-client/chain.js'
 import {openTable} from '../stellar-client/table.js'
-const server=createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify({network:'Testnet',configured:!!process.env.ORBIT_OPERATOR&&!!process.env.ORBIT_SPONSOR}))})
-const wss=new WebSocketServer({server,maxPayload:16000,verifyClient:({req})=>{
+function allowed(req){
  const origin=req.headers.origin
  return !!origin&&origin===(process.env.ORBIT_ORIGIN||'https://'+process.env.VERCEL_PROJECT_PRODUCTION_URL)&&new URL(origin).host===req.headers.host
-}})
+}
+const server=createServer(async(req,res)=>{
+ res.setHeader('Content-Type','application/json')
+ res.setHeader('Cache-Control','no-store')
+ if(req.method==='GET')return res.end(stringify({network:'Testnet',configured:!!process.env.ORBIT_OPERATOR&&!!process.env.ORBIT_SPONSOR}))
+ if(req.method!=='POST'||!allowed(req)||!req.headers['content-type']?.startsWith('application/json')){
+   res.statusCode=403;return res.end('{}')
+ }
+ try{
+   let raw=''
+   for await(const chunk of req){
+     raw+=chunk
+     if(raw.length>24000){res.statusCode=413;return res.end('{}')}
+   }
+   const body=JSON.parse(raw)
+   if(!['prepare','confirm','status'].includes(body?.step))throw Error('Unknown step')
+   const events=[]
+   const net=chain(req.headers.origin,async()=>body.approval,event=>events.push(event))
+   const result=await net.claimStep(body)
+   res.end(stringify({...result,events}))
+ }catch(e){
+   res.statusCode=400
+   const expired=e.message?.startsWith('Session expired')
+   const message=expired||e.message?.startsWith('Claim approval expired')?e.message:'Stellar could not confirm this request. Check your balance before trying again.'
+   console.warn('Cashier request failed',expired?'expired':e.name)
+   res.end(stringify({error:message,expired}))
+ }
+})
+const wss=new WebSocketServer({server,maxPayload:16000,verifyClient:({req})=>allowed(req)})
 const stringify=v=>JSON.stringify(v,(_,x)=>typeof x==='bigint'?String(x):x)
 const attempts=new Map()
 wss.on('connection',(socket,req)=>{
@@ -57,6 +84,9 @@ wss.on('connection',(socket,req)=>{
      if(m.type==='connect'){
        if(m.register)limit('account',8)
        value=await net.connect(!!m.register)
+     }else if(m.type==='resume'){
+       net.resume(m.ticket,m.key)
+       value=true
      }else if(m.type==='act'&&table)value=await table.act(m.action)
      else if(m.type==='view'&&table)value=table.current()
      else{

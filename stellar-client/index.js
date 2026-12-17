@@ -93,14 +93,25 @@ export function createBridge({vault,operator,sponsor,server=new rpc.Server('http
    if(!spec(vault,a,operator).read)throw Error('Expected a read operation')
    return scValToNative((await prepare(a)).result.retval)
  }
- async function sign(action,{signAuth,signSession,sessionKey,operatorKey}={}){
+ async function claimIntent(player){
+   const action={type:'claim',player}
+   const {result,sim}=await prepare(action)
+   validateEntries({vault,operator,action,entries:result.auth})
+   if(!Number.isSafeInteger(sim.latestLedger)||sim.latestLedger<=0||sim.latestLedger>0xffffffff-24)throw Error('Invalid simulation ledger')
+   return {entry:result.auth[0],deadline:sim.latestLedger+24}
+ }
+ async function sign(action,{signAuth,signSession,sessionKey,operatorKey,claimIntent}={}){
    const a={...action}
    if(spec(vault,a,operator).read)throw Error('Read operations require no signatures')
    const {tx,result,sim}=await prepare(a)
-   const entries=result.auth
+   // A passkey can outlive the original connection. Keep its signed nonce
+   // but get the sponsor sequence and current resource fees from a fresh simulation.
+   if(claimIntent&&a.type!=='claim')throw Error('Expected a welcome claim')
+   const entries=claimIntent?[claimIntent.entry]:result.auth
    validateEntries({vault,operator,action:a,entries})
    if(!Number.isSafeInteger(sim.latestLedger)||sim.latestLedger<=0||sim.latestLedger>0xffffffff-24)throw Error('Invalid simulation ledger')
-   const deadline=sim.latestLedger+24
+   const deadline=claimIntent?.deadline??sim.latestLedger+24
+   if(!Number.isSafeInteger(deadline)||deadline<=sim.latestLedger||deadline>sim.latestLedger+24)throw Error('Approval expired. Please try again.')
    const signed=[]
    for(const entry of entries){
      const key=who(entry), nonce=entry.credentials.address.nonce
@@ -145,5 +156,5 @@ export function createBridge({vault,operator,sponsor,server=new rpc.Server('http
    const r=await server.sendTransaction(tx)
    return {hash,status:r.status,reason:r.errorResult?.result?.type}
  }
- return {read,sign,submit,receipt}
+ return {read,sign,submit,receipt,claimIntent}
 }

@@ -20,6 +20,24 @@ with sync_playwright() as pw:
  c=p.context.new_cdp_session(p)
  c.send("WebAuthn.enable")
  c.send("WebAuthn.addVirtualAuthenticator",{"options":{"protocol":"ctap2","transport":"internal","hasResidentKey":True,"hasUserVerification":True,"isUserVerified":True,"automaticPresenceSimulation":True}})
+ if os.getenv('ORBIT_DROP_SOCKET'):
+  p.add_init_script('''(()=>{
+    const Original=window.WebSocket,send=window.fetch
+    let stellar
+    window.WebSocket=class extends Original{
+      constructor(...args){
+        super(...args)
+        if(new URL(this.url).pathname==='/api/stellar')stellar=this
+      }
+    }
+    window.fetch=async (url,init)=>{
+      if(url==='/api/stellar'&&JSON.parse(init.body).step==='prepare'){
+        stellar.close()
+        window.droppedSocket=true
+      }
+      return send(url,init)
+    }
+  })()''')
  p.set_default_timeout(65000)
  expect.set_options(timeout=65000)
  def cash(id):
@@ -29,8 +47,16 @@ with sync_playwright() as pw:
   p.goto(os.getenv('SITE','http://localhost:3325'))
   p.locator('#cash-dock').click()
   cash('register')
+  if os.getenv('ORBIT_DROP_SOCKET'):
+   cash('logout')
+   cash('login')
   cash('claim')
   expect(p.locator('.sc-balance')).to_contain_text('10,000')
+  if os.getenv('ORBIT_DROP_SOCKET'):
+   assert p.evaluate('window.droppedSocket')
+   expect(p.locator('[data-cash=register]')).to_have_count(0)
+   expect(p.locator('.or-receipts')).to_contain_text('claim')
+   print('Verified welcome balance after socket closed',flush=True)
   cash('redeem')
   cash('trade')
   expect(p.locator('.sc-balance')).to_contain_text('9,000')
