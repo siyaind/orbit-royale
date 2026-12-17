@@ -147,7 +147,7 @@ export function wire(emit){
  async function request(type,fields={}){
    if(closed)throw Error('Use your existing passkey.')
    if(type==='cash'&&fields.action?.type==='claim')return claim()
-   if(type==='cash'&&fields.action?.type==='status')return (await post('status')).value
+   if(type==='cash'&&['status','history'].includes(fields.action?.type))return (await post(fields.action.type)).value
    if(type==='leave'){
      seat=null
      if(recovering||connection?.ws.readyState!==1)return true

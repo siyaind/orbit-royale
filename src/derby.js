@@ -204,7 +204,10 @@ function motion(track,sec,lane) {
   return n + (before ? -1 : 2)
 }
 export function runState(track,now,lane) {
-  const sec=max(-35,(now-track.start)/1000)
+  // Hold before the stripe when the final margins are delayed. Extrapolating
+  // an earlier leg across the line can make the wrong horse appear to win.
+  const elapsed=(now-track.start)/1000
+  const sec=max(-35,track.keys.length<knots.length?min(20.9,elapsed):elapsed)
   const fraction=motion(track,sec,lane)
   const r=7.26+lane*1.12, length=4*straight+tau*r
   const speed=max(0,(fraction-motion(track,sec-.012,lane))*length/.012)

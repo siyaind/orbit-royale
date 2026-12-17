@@ -302,7 +302,7 @@ export function resort(game,input,hero,shadow,sonic){
     if(isLive)box.dataset.testnet='1'
     const [title,,sym,load]=places[id]
     const root=frame(id,title,isLive?'Stellar Testnet · BAY':me.wallet?'Stellar · local BAY':'Guest · practice chips',sym)
-    const api={world:game,now:game.now,me:()=>live?{...me,chips:live.chips}:me,close:()=>leave(),
+    const api={testnet:isLive,world:game,now:game.now,me:()=>live?{...me,chips:live.chips}:me,close:()=>leave(),
        sound:s=>sonic[s]?.(),
        async send(action){
           if(busy||active!==id||!root.isConnected)return false

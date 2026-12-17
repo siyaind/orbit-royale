@@ -35,6 +35,7 @@ export function openTable(net,game,chips,restored){
  const timed=game==='derby'||game==='roulette'
  let state=restored?.state??{me:{id:net.player,game,name:'You',chips},room:{},self:{},bets:[],paid:0}
  state.me.chips=chips
+ if(game==='derby'&&state.bets.length)state.room.bets.get(net.player).id=state.bets[0].id
  let offset=restored?.offset??0,current,last='',failed=false
  let saved,stamp,alreadyClosed=restored?.closed
 
@@ -97,6 +98,10 @@ export function openTable(net,game,chips,restored){
      }):undefined
      const id=await net.wager(game,stake,savePending)
      stage.bets.push({id,stake})
+     if(game==='derby'){
+       stage.room.bets.get(net.player).id=id
+       view.ticket.id=id
+     }
    }
    if(stage.bets.length&&finished(view)){
      let total=stage.paid

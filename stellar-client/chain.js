@@ -1,3 +1,4 @@
+import {derbyHistory} from './history.js'
 import {roundCodec} from './round.js'
 import {tickets} from './ticket.js'
 import {buildAuthorizationEntryPreimage,Keypair,StrKey,Operation,Contract,Networks,TransactionBuilder,hash,authorizeEntry,scValToNative,xdr,rpc} from '@stellar/stellar-sdk'
@@ -64,6 +65,7 @@ export function chain(origin,ask,emit){
  }
  async function claimStep(body){
    resume(body.ticket,body.key)
+   if(body.step==='history')return {value:await derbyHistory(rpcServer,vault,player)}
    if(body.step==='status'||await read('claimed'))return {value:await status()}
    if(body.step==='prepare'){
      const {entry,deadline}=await bridge.claimIntent(player)

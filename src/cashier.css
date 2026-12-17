@@ -61,3 +61,6 @@
 #stellar-cashier .or-receipts{max-height:135px;overflow:auto}
 #bay-box[data-testnet] [data-pk=join],#bay-box[data-testnet] .pk-lobby ~ .pk-note{display:none}
 #bay-box[data-testnet] .pk-actions [data-pk=bot]{background:var(--gold);color:#211934}
+#stellar-cashier .sc-race{display:grid;gap:5px;padding:10px 0;border-top:var(--line)}
+#stellar-cashier .sc-race b{color:var(--gold)}
+#stellar-cashier .sc-race .sc-tabs{gap:18px;padding:0;background:none}

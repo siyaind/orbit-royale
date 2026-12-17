@@ -142,3 +142,24 @@ test('derby sends no final margins or result before the line, even to bettors',(
     if(i<19500)assert.equal(ctx.room.result,null)
   }
 })
+
+import {finish,netReturn} from '../src/derby-ticket.js'
+
+test('a slow settlement cannot show a default winner, finish or loss',()=>{
+  const ctx=setup(n=>n-1)
+  derby.act(ctx,bet(0,500))
+  ctx.now=ctx.room.start+20200
+  const delayed=derby.view(ctx)
+  for(let lane=0;lane<4;lane++){
+    assert.ok(runState(delayed.track,ctx.room.end+8000,lane).fraction<2)
+  }
+  assert.equal(finish(delayed),null)
+  assert.equal(finish({...delayed,result:[3,2,1,0]}),null)
+  ctx.now=ctx.room.end
+  const final=finish(derby.view(ctx))
+  assert.equal(final.won,false)
+  assert.equal(final.winner,'Jade Moon')
+  assert.equal(final.summary,'0 BAY returned · −500 net')
+  assert.equal(netReturn({stake:50,paid:160}),'160 BAY returned · +110 net')
+  assert.equal(netReturn({stake:500,paid:500}),'500 BAY returned · 0 net')
+})

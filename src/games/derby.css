@@ -126,3 +126,8 @@
   .rd-last{display:none}.rd-panel{max-height:calc(100% - 80px)}
 }
 
+.rd-return{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;margin:0 0 10px;font-size:14px}
+.rd-win{color:var(--rd-teal)}.rd-loss{color:#ffaab7}
+@media(max-width:410px),(max-height:570px) and (max-width:760px){
+  .rd-place small{display:none}
+}

@@ -136,10 +136,48 @@ test('lost wager acknowledgement is reconciled by hash before the round is resto
  const active=await joinTable(net,'derby',snapshot)
  assert.equal(active.current().recovered.id,'500')
  assert.equal(active.current().view.ticket.horse,2)
+ assert.equal(active.current().view.ticket.id,'500')
  now+=60000
  await active.tick()
  const back=await joinTable(net,'derby',snapshot)
  assert.deepEqual(back.current().view.receipt,active.current().view.receipt)
+ assert.equal(back.current().view.receipt.id,'500')
  assert.equal(charges,1)
  assert.equal(payments,1)
+})
+
+test('500 BAY Derby keeps the result private until payout and balance are confirmed',async t=>{
+ let now=1800000000000
+ t.mock.method(Date,'now',()=>now)
+ for(const win of [false,true]){
+   const net=wallet()
+   let release,paid
+   const settled=new Promise(resolve=>{release=resolve})
+   const settle=net.settle
+   net.settle=async(id,amount,game)=>{
+     paid=amount
+     await settled
+     await settle(id,amount,game)
+   }
+   const table=openTable(net,'derby',10000)
+   const ticket=await table.act({type:'bet',horse:0,race:1,stake:500})
+   // Fix the finish in a restored table so both branches are deterministic.
+   const room={race:1,start:now-22000,close:now-25000,end:now,next:now+8000,
+     strength:[0,1,2,3],history:[[],[],[],[]],bets:new Map([[net.player,ticket.view.ticket]]),
+     keys:Array.from({length:9},()=>[0,0,0,0]),result:win?[0,1,2,3]:[2,0,1,3]}
+   const restored=openTable(net,'derby',9500,{state:{
+     me:{id:net.player},bets:[{id:1,stake:500}],room,paid:0
+   }})
+   const closing=restored.tick()
+   assert.equal(paid,win?500*ticket.view.ticket.odds/10:0)
+   assert.equal(restored.current(),undefined)
+   assert.equal(await net.balance(),9500)
+   release()
+   await closing
+   const result=restored.current()
+   assert.equal(result.view.receipt.paid,paid)
+   assert.equal(result.chips,9500+paid)
+   assert.equal(result.view.receipt.id,1)
+   assert.equal(result.locked,false)
+ }
 })

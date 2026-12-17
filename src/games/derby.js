@@ -1,13 +1,14 @@
 import * as T from 'three'
 import { createElement, Clapperboard, Crosshair, Eye, Orbit, Flag, Trophy, Ticket, CircleHelp, Check } from 'lucide'
 import { runState } from '../derby.js'
+import { runners, finish, netReturn } from '../derby-ticket.js'
 import { sites } from '../plaza.js'
 
 const field = [
-  ['Ruby Rush',  'Quick break', '#ef3c5b', '#ffdd6f'],
-  ['Blue Comet', 'Front runner', '#316cdc', '#98fffc'],
-  ['Gold Dust',  'Steady pace', '#ea851f', '#fff0cb'],
-  ['Jade Moon',  'Late kick', '#098579', '#fff2ad']
+  [runners[0],  'Quick break', '#ef3c5b', '#ffdd6f'],
+  [runners[1], 'Front runner', '#316cdc', '#98fffc'],
+  [runners[2],  'Steady pace', '#ea851f', '#fff0cb'],
+  [runners[3],  'Late kick', '#098579', '#fff2ad']
 ]
 const stakeOptions = [10,25,50,100,250,500]
 const cameras = [['TV',Clapperboard],['Chase',Crosshair],['Rail',Eye],['Sky',Orbit]]
@@ -144,6 +145,9 @@ export default function mount(root,api) {
   const $=sel=>root.querySelector(sel)
   const panel=$('.rd-panel'),count=$('.rd-count'),marker=$('.rd-marker')
   const cam=broadcast(api,root)
+  const unit=api.testnet?'BAY':'chips'
+  const tag=t=>t.id?'Ticket #'+t.id:'Ticket'
+  let followHorse=null
   let view,chosen=0,stake=50,mode=0,busy=false,folded=false,guide=false
   let priorPhase='',priorKey='',priorClock='',lastDigits='',lastPlace='',lastBeat=-1,destroyed=false
   function pick() { return view?.ticket?.horse??chosen }
@@ -158,8 +162,8 @@ export default function mount(root,api) {
   }
   function slips(){
     const ticket=view.ticket
-    if(ticket)return `<div class="rd-ticket">${icon(Check)}<div><strong>${names(ticket.horse)} · ${ticket.stake} chips</strong><span>Ticket confirmed · Returns ${money(Math.floor(ticket.stake*ticket.odds/10))} if first</span></div>
-      <button class="rd-flat" data-action="cancel" ${busy?'disabled':''}>${busy?'Canceling…':'Cancel ticket'}</button></div>`
+    if(ticket)return `<div class="rd-ticket">${icon(Check)}<div><strong>${names(ticket.horse)} · ${ticket.stake} ${unit}</strong><span>${tag(ticket)} confirmed · Returns ${money(Math.floor(ticket.stake*ticket.odds/10))} if first</span></div>
+      ${api.testnet?'':`<button class="rd-flat" data-action="cancel" ${busy?'disabled':''}>${busy?'Canceling…':'Cancel ticket'}</button>`}</div>`
     if(folded)return `<button class="rd-reveal" data-action="expand">${icon(Ticket)} Pick a winner</button>`
     const gross=money(Math.floor(stake*view.odds[chosen]/10))
     const balance=api.me().chips, short=stake>balance
@@ -167,7 +171,7 @@ export default function mount(root,api) {
       <div class="rd-heading"><strong>Pick a winner</strong>
       <button class="rd-guide" data-action="guide" aria-label="How to play" aria-expanded="${guide}">${icon(CircleHelp)}</button>
       <button class="rd-flat" data-action="watch">${icon(Eye)} Just watch</button></div>
-      ${guide?`<div class="rd-instructions">Pick one horse to finish first over two laps. Form lists recent finishing positions, newest on the right. Multipliers include your stake. A ticket stays active if you leave. You can cancel before the gates close.</div>`:''}
+      ${guide?`<div class="rd-instructions">Pick one horse to finish first over two laps. Form lists recent finishing positions, newest on the right. Multipliers include your stake. ${api.testnet?'Confirmed tickets are final. Stay at the table for settlement. Winnings go to your BAY balance.':'A ticket stays active if you leave. You can cancel before the gates close.'}</div>`:''}
       <div class="rd-list">
       ${field.map(([name,skill],i)=>`<button class="rd-choice" data-horse="${i}" aria-pressed="${i===chosen}">
         ${jersey(i)}<span class="rd-horse"><strong>${name}</strong><small>${skill}</small><small>${form(i)}</small></span>
@@ -175,23 +179,25 @@ export default function mount(root,api) {
       </div>
       <div class="rd-slip"><div class="rd-chips">
         ${stakeOptions.map(n=>`<button data-stake="${n}" aria-pressed="${stake===n}" ${n>balance?'disabled':''}>${n}</button>`).join('')}</div>
-        <div class="rd-gross"><span>Win return</span><strong>${gross} chips</strong></div>
+        <div class="rd-gross"><span>Win return</span><strong>${gross} ${unit}</strong></div>
         <button class="rd-bet" data-action="bet" ${busy||short?'disabled':''}>${icon(Ticket)} ${busy?'Printing…':short?'Low balance':'Bet '+stake}</button>
       </div>
-      ${view.receipt?`<div class="rd-last">Last race · ${names(view.receipt.winner)} won · ${view.receipt.paid?'Your payout '+money(view.receipt.paid)+' chips':'Your pick was '+names(view.receipt.horse)}</div>`:''}
+      ${view.receipt?`<div class="rd-last">Last ${tag(view.receipt).toLowerCase()} · You picked ${names(view.receipt.horse)} · ${names(view.receipt.winner)} won · ${netReturn(view.receipt,unit)}</div>`:''}
     </div>`
   }
-  function live(phase,order){
+  function live(phase,order,final){
     const t=view.ticket
-    const paid=phase==='result'&&view.result
-    const info = paid ? t ? (t.paid>0 ? `Paid ${money(t.paid)} · +${money(t.paid-t.stake)} net` : `${names(t.horse)} · −${t.stake} chips`) : 'Spectator'
-      : t ? `${names(t.horse)} · ${money(t.stake)} chips` : 'Spectator'
-    const title=paid?`${icon(Trophy)} ${names(view.result[0])} wins`:phase==='gates'?'At the gate':phase==='result'?'Photo finish':'Running order'
+    const info=t?`${tag(t)} · ${names(t.horse)} · ${money(t.stake)} ${unit}`:'Spectator'
+    if(phase==='result'&&!final)return `<div class="rd-ranking" role="status">
+      <div class="rd-heading"><strong>${api.testnet&&t?'Confirming on Stellar…':'Waiting for results…'}</strong><span class="rd-info">${info}</span></div>
+      ${t?'Your ticket is being checked. No return confirmed yet.':''}</div>`
+    const title=final?(t?(final.won?icon(Trophy)+' You won':'Your ticket lost'):final.winner+' wins'):phase==='gates'?'At the gate':'Running order'
     return `<div class="rd-ranking">
       <div class="rd-heading"><strong>${title}</strong><span class="rd-info">${info}</span></div>
-      <div class="rd-lineup">${order.map((i,rank)=>`<button class="rd-place" data-follow="${i}" aria-pressed="${mode===1&&chosen===i}" title="Follow ${names(i)}">
+      ${final&&t?`<div class="rd-return" role="status">Winner · ${final.winner}<b class="${final.won?'rd-win':'rd-loss'}">${final.summary}</b></div>`:''}
+      <div class="rd-lineup">${order.map((i,rank)=>`<button class="rd-place" data-follow="${i}" aria-pressed="${mode===1&&(followHorse??pick())===i}" title="Follow ${names(i)}">
         <span class="rd-rank">${phase==='gates'?'':rank+1}</span>${number(i)}<span>${names(i)}</span>
-        ${paid ? `<small>${finishTime(view.track,i)} s</small>` : t?.horse===i?`<small>Yours</small>`:''}</button>`).join('')}</div>
+        ${final ? `<small>${finishTime(view.track,i)} s</small>` : t?.horse===i?`<small>Yours</small>`:''}</button>`).join('')}</div>
     </div>`
   }
   function paint(){
@@ -199,11 +205,13 @@ export default function mount(root,api) {
     const now=api.now(), track=view.track
     const phase=now<track.close?'open':now<track.start?'gates':now<track.end?'race':'result'
     const leadState=phase==='race'?field.map((_,i)=>runState(track,now,i).fraction):[0,0,0,0]
-    const order=view.result || [0,1,2,3].sort((a,b)=>leadState[b]-leadState[a])
+    const final=phase==='result'?finish(view,unit):null
+    const waiting=phase==='result'&&!final
+    const order=waiting?[]:final?.order??[0,1,2,3].sort((a,b)=>leadState[b]-leadState[a])
     const raceTime=Math.max(0,(now-track.start)/1000)
     const lap=leadState[order[0]]<1?'Lap 1 of 2':leadState[order[0]]<1.81?'Lap 2 of 2':'Home straight'
-    const label=phase==='open'?'Bets close':phase==='gates'?'Gates open':phase==='race'?lap:'Next race'
-    const digits=phase==='race'?raceTime.toFixed(1)+'s':time((phase==='open'?track.close:phase==='gates'?track.start:track.next)-now)
+    const label=waiting?'Checking':phase==='open'?'Bets close':phase==='gates'?'Gates open':phase==='race'?lap:'Next race'
+    const digits=waiting?'…':phase==='race'?raceTime.toFixed(1)+'s':time((phase==='open'?track.close:phase==='gates'?track.start:track.next)-now)
     if(priorClock!==label+digits+track.race) {
       priorClock=label+digits+track.race
       $('.rd-cup span').textContent='Orbit Cup  '+String(track.race).padStart(2,'0')
@@ -211,7 +219,7 @@ export default function mount(root,api) {
       $('.rd-watch span').textContent=digits
       $('.rd-score').classList.toggle('rd-warning',phase==='open'&&track.close-now<6000)
     }
-    const fill=phase==='open'?(track.close-now)/32000:phase==='gates'?(track.start-now)/3000:phase==='race'?leadState[order[0]]/2:(track.next-now)/8000
+    const fill=waiting?0:phase==='open'?(track.close-now)/32000:phase==='gates'?(track.start-now)/3000:phase==='race'?leadState[order[0]]/2:(track.next-now)/8000
     $('.rd-fill span').style.transform=`scaleX(${Math.max(0,Math.min(1,fill))})`
     let num=phase==='gates'?Math.ceil((track.start-now)/1000):phase==='race'&&raceTime<.8?'GO':''
     if(lastDigits!==num){
@@ -227,18 +235,19 @@ export default function mount(root,api) {
       if(phase==='result'&&view.ticket?.paid)api.sound('bell')
       priorPhase=phase
     }
-    const focus=mode===1?chosen:phase==='result'&&view.result?view.result[0]:pick()
+    const focus=mode===1?(followHorse??pick()):phase==='result'&&view.result?view.result[0]:pick()
     const selected=phase!=='result'&&(mode===1||!!view.ticket)
-    if(lastPlace!==focus){
-      marker.innerHTML=`<span class="rd-horse-label" style="--silk:${field[focus][2]}">#${focus+1} ${names(focus)}</span>`
-      lastPlace=focus
+    const markerText=(view.ticket?.horse===focus?'Your pick · ':'Watching · ')+'#'+(focus+1)+' '+names(focus)
+    if(lastPlace!==markerText){
+      marker.innerHTML=`<span class="rd-horse-label" style="--silk:${field[focus][2]}">${markerText}</span>`
+      lastPlace=markerText
     }
     cam.frame(track,mode,focus,selected)
-    const key=[phase,track.race,order.join(),chosen,stake,busy,folded,guide,view.ticket?.stake,view.ticket?.horse,view.ticket?.paid,view.result?.[0],api.me().chips,mode].join('|')
+    const key=[phase,track.race,order.join(),followHorse,chosen,stake,busy,folded,guide,view.ticket?.stake,view.ticket?.horse,view.ticket?.paid,view.result?.[0],api.me().chips,mode].join('|')
     if(key!==priorKey){
       priorKey=key
       panel.classList.toggle('rd-compact',phase==='open'&&(folded||!!view.ticket))
-      panel.innerHTML=phase==='open'?slips():live(phase,order)
+      panel.innerHTML=phase==='open'?slips():live(phase,order,final)
       cam.dirty()
     }
   }
@@ -248,9 +257,9 @@ export default function mount(root,api) {
     if(!b||b.disabled)return
     const {action,horse,camera,stake:amount,follow}=b.dataset
     if(camera!==undefined){setCamera(+camera);return}
-    if(follow!==undefined){chosen=+follow;setCamera(1);return}
+    if(follow!==undefined){followHorse=+follow;setCamera(1);return}
     if(busy)return
-    if(horse!==undefined)chosen=+horse
+    if(horse!==undefined){chosen=+horse;followHorse=null}
     if(amount!==undefined)stake=+amount
     if(action==='guide')guide=!guide
     if(action==='watch')folded=true
@@ -272,6 +281,7 @@ export default function mount(root,api) {
     update(next){
       if(destroyed||!next?.track)return
       if(view?.track.race!==next.track.race) {
+        followHorse=null
         chosen=next.ticket?.horse??chosen
         if(api.me().chips<stake)stake=stakeOptions.filter(n=>n<=api.me().chips).at(-1)??10
       }
