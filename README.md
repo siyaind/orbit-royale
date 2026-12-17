@@ -2,7 +2,7 @@
 
 **A 3D game night for friends on Stellar Testnet.** Walk through Palm Plaza, try seven casino games with one chip balance, or race a friend in Jockey Cup. All chips and prizes are test assets with no cash value.
 
-[Play Orbit Royale](https://orbit-royale.vercel.app) · [Race a friend](https://orbit-royale.vercel.app/?play=jockey) · [Watch the demo race](https://orbit-royale.vercel.app/?play=jockey&race=236047649507347) · [Testnet transactions](STELLAR.md)
+[Watch the demo on YouTube](https://youtu.be/9_tXKzRTkM0) · [Play Orbit Royale](https://orbit-royale.vercel.app) · [Race a friend](https://orbit-royale.vercel.app/?play=jockey) · [Replay the race in-game](https://orbit-royale.vercel.app/?play=jockey&race=236047649507347) · [Testnet transactions](STELLAR.md)
 
 ## Why play again?
 
