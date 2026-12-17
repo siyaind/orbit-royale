@@ -1,7 +1,7 @@
 import {createServer} from 'node:http'
 import {WebSocketServer} from 'ws'
 import {chain} from '../stellar-client/chain.js'
-import {openTable} from '../stellar-client/table.js'
+import {joinTable} from '../stellar-client/table.js'
 function allowed(req){
  const origin=req.headers.origin
  return !!origin&&origin===(process.env.ORBIT_ORIGIN||'https://'+process.env.VERCEL_PROJECT_PRODUCTION_URL)&&new URL(origin).host===req.headers.host
@@ -68,7 +68,11 @@ wss.on('connection',(socket,req)=>{
    catch(e){table=null;send({type:'failure',roundClosed:true,error:fail(e)})}
    finally{busy=false}
  },240)
- socket.on('close',()=>{clearInterval(tick);pending?.finish(null)})
+ socket.on('close',code=>{
+   clearInterval(tick)
+   pending?.finish(null)
+   if(table)console.info('Table connection closed',code,table.current()?.game,table.locked()?'active':'idle')
+ })
  socket.on('error',()=>socket.terminate())
  socket.on('message',async buf=>{
    let m
@@ -93,7 +97,7 @@ wss.on('connection',(socket,req)=>{
        if(table?.locked())throw Error('Complete this round before leaving the table.')
        if(m.type==='join'){
          if(!net.player)throw Error('Connect your wallet')
-         table=openTable(net,m.game,await net.balance())
+         table=await joinTable(net,m.game,m.snapshot)
          value=table.current()
        }else if(m.type==='leave'){table=null;value=true}
        else if(m.type==='cash'){

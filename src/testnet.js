@@ -56,7 +56,17 @@ export function testnet({toast,refresh,openGame,onView,onChange,onLost}){
  function connect(){
    const current=wire(m=>{
      if(current!==socket)return
-     if(m.type==='view')return apply(m)
+     if(m.type==='restoring')return notify('Reconnecting to your table…')
+     if(m.type==='view'){
+       if(m.game!==active)return
+       if(m.reconciled?.length){
+         pending=pending.filter(id=>!m.reconciled.includes(id))
+         save()
+       }
+       apply(m)
+       if(m.restored&&m.locked)notify('Back at your table. Your ticket is still active.')
+       return
+     }
      if(m.type==='failure'){
        if(m.roundClosed){
          locked=false;active='';onLost();onChange(state)

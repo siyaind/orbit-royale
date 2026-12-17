@@ -1,3 +1,4 @@
+import {roundCodec} from './round.js'
 import {tickets} from './ticket.js'
 import {buildAuthorizationEntryPreimage,Keypair,StrKey,Operation,Contract,Networks,TransactionBuilder,hash,authorizeEntry,scValToNative,xdr,rpc} from '@stellar/stellar-sdk'
 import {setTimeout as wait} from 'node:timers/promises'
@@ -96,11 +97,11 @@ export function chain(origin,ask,emit){
       return {publicKey:session,signature:raw(reply)}
    },expiry,Networks.TESTNET)
  }
- async function commit(a,claimIntent){
+ async function commit(a,claimIntent,savePending){
   if(!player)throw Error('Sign in first')
   return serial(async()=>{
    const tx=await submitGameCall(bridge,{...a,player},{signAuth,signSession,operatorKey,claimIntent})
-   emit({type:'pending',action:a.type,hash:tx.hash})
+   emit({type:'pending',action:a.type,hash:tx.hash,snapshot:savePending?.(tx.hash)})
    for(let n=0;n<40;n++){
      await wait(1300)
      const receipt=await rpcServer.getTransaction(tx.hash)
@@ -144,10 +145,22 @@ export function chain(origin,ask,emit){
    else if(a.type!=='status')throw Error('Unknown operation')
    return status()
  }
- return {connect,resume,claimStep,status,cashier,get player(){return player},balance:async()=>Number(await read('balance')),
-  wager:async(game,stake)=>{
+ return {rounds:roundCodec(sponsor.rawSecretKey(),origin,vault),
+  pending:id=>bridge.read({type:'pending',id}),
+  connect,resume,claimStep,status,cashier,get player(){return player},balance:async()=>Number(await read('balance')),
+  // Only called with a hash authenticated by the server's round snapshot.
+  async wagerReceipt(hash){
+    for(let i=0;i<10;i++){
+      const r=await bridge.receipt(hash)
+      if(r.success)return {id:String(r.value),hash,ledger:r.ledger}
+      if(r.status==='FAILED')throw Error('Wager failed on Stellar.')
+      await wait(1150)
+    }
+    throw Error('Wager confirmation delayed.')
+  },
+  wager:async(game,stake,savePending)=>{
     if(!session)throw Error('Enable Testnet gameplay first.')
-    return String(await commit({type:'wager',game,stake,session}))
+    return String(await commit({type:'wager',game,stake,session},undefined,savePending))
   },
   settle:(id,payout,game)=>commit({type:'settle',id,payout,game}),
   refund:async id=>{

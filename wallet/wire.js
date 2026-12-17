@@ -5,11 +5,45 @@ const endpoint='/api/stellar'
 export function wire(emit){
  const url=new URL(endpoint,location.origin)
  url.protocol=location.protocol==='https:'?'wss:':'ws:'
- let ticket,key,publicKey,opening,connection,closed=false
+ let ticket,key,publicKey,opening,connection,seat,recovering,closed=false
  const interrupted='Connection interrupted. Check your balance before trying again.'
+ // Keep the last server-authenticated round in this tab. Rejoin never
+ // replays a player action, even when the response was lost.
+ function remember(value){
+   seat={game:value.game,snapshot:value.snapshot,locked:value.locked,pending:value.pending}
+   delete value.snapshot
+   return value
+ }
+ async function restore(previous){
+   for(const ms of [0,750,2000,4500]){
+     await delay(ms)
+     if(closed||previous!==seat)return
+     try{
+       const send=await open()
+       if(closed||previous!==seat)return
+       const value=await send('join',{game:previous.game,snapshot:previous.snapshot})
+       if(closed||previous!==seat)return
+       if(value.recovered&&!previous.pending.includes(value.recovered.id)){
+         emit({type:'receipt',action:'wager',...value.recovered})
+         previous.pending.push(value.recovered.id)
+       }
+       const reconciled=previous.pending.filter(id=>!value.pending.includes(id))
+       emit({type:'view',...remember(value),reconciled,restored:true})
+       return
+     }catch(e){
+       connection?.ws.close()
+       if(e.message.includes('expired'))break
+     }
+   }
+   if(!closed&&previous===seat){
+     seat=null
+     emit({type:'disconnect',resumable:!!ticket})
+   }
+ }
  function open(){
    const ws=new WebSocket(url),waiting=new Map()
-   let seq=0
+   const born=Date.now()
+   let seq=0,lastContact=born,renewing=false
    const ready=new Promise((ok,no)=>{
      const timeout=setTimeout(()=>ws.close(),18000)
      ws.onopen=()=>{clearTimeout(timeout);ok()}
@@ -17,14 +51,33 @@ export function wire(emit){
      ws.onclose=()=>{
        clearTimeout(timeout);clearInterval(ping)
        no(Error(interrupted))
+       const uncertain=waiting.size>0
        for(const f of waiting.values())f({error:interrupted})
        if(connection?.ws!==ws||closed)return
        connection=null
-       emit({type:'disconnect',resumable:!!ticket})
+       if(recovering)return
+       if(ticket&&seat&&(!uncertain||seat.submitted)&&(!seat.locked||seat.snapshot)){
+         if(!renewing)emit({type:'restoring'})
+         recovering=restore(seat).finally(()=>{recovering=null})
+       }else{
+         seat=null
+         emit({type:'disconnect',resumable:!!ticket})
+       }
      }
    })
-   const ping=setInterval(()=>{if(ws.readyState===1)ws.send('{"type":"ping"}')},14000)
+   const ping=setInterval(()=>{
+     if(ws.readyState!==1)return
+     // Rotate before the hosting limit, only between wagers. Never close
+     // for maintenance while a passkey or ledger response is in flight.
+     if(ticket&&!waiting.size&&!recovering&&!seat?.locked&&Date.now()-born>155000){
+       renewing=true;ws.close(1000,'renew');return
+     }
+     if(!waiting.size&&Date.now()-lastContact>55000){ws.close();return}
+     ws.send('{"type":"ping"}')
+   },14000)
    ws.onmessage=async({data})=>{
+     if(connection?.ws!==ws||closed)return
+     lastContact=Date.now()
      const m=JSON.parse(data)
      if(m.type==='ask'){
        let value=null
@@ -36,7 +89,16 @@ export function wire(emit){
        }catch(e){emit({type:'failure',error:e.message})}
        if(ws.readyState===1)ws.send(JSON.stringify({type:'answer',n:m.n,value}))
      }else if(m.seq)waiting.get(m.seq)?.(m)
-     else if(m.type!=='pong')emit(m)
+     else if(m.type==='view'){if(seat&&!recovering)emit(remember(m))}
+     else if(m.type!=='pong'){
+       if(seat&&m.type==='pending'&&m.action==='wager'&&m.snapshot){
+         seat={...seat,snapshot:m.snapshot,submitted:true,locked:true}
+         delete m.snapshot
+       }
+       if(seat?.submitted&&m.type==='receipt'&&m.action==='wager')seat.pending.push(m.id)
+       if(m.roundClosed)seat=null
+       emit(m)
+     }
    }
    function send(type,fields){
      const n=++seq
@@ -86,6 +148,11 @@ export function wire(emit){
    if(closed)throw Error('Use your existing passkey.')
    if(type==='cash'&&fields.action?.type==='claim')return claim()
    if(type==='cash'&&fields.action?.type==='status')return (await post('status')).value
+   if(type==='leave'){
+     seat=null
+     if(recovering||connection?.ws.readyState!==1)return true
+   }
+   if(recovering||type==='act'&&connection?.ws.readyState!==1)throw Error('Restoring your table. Please wait.')
    if(!opening&&connection?.ws.readyState!==1)opening=open().finally(()=>{opening=null})
    const send=opening?await opening:connection.send
    if(fields.action?.type==='authorize_play'){
@@ -97,6 +164,7 @@ export function wire(emit){
    }
    const value=await send(type,fields)
    if(type==='connect'){ticket=value.ticket;delete value.ticket}
+   if(type==='join'||type==='act'||type==='view')return remember(value)
    return value
  }
  return {request,close(){closed=true;ticket=key=publicKey=null;connection?.ws.close()}}

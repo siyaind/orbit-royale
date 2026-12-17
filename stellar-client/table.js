@@ -1,21 +1,46 @@
-import {randomInt} from 'node:crypto'
+import {draw} from './round.js'
+import {randomBytes,randomInt} from 'node:crypto'
 import blackjack from '../engine/blackjack.js'
 import baccarat from '../engine/baccarat.js'
 import craps from '../engine/craps.js'
 import derby from '../engine/derby.js'
 import slots from '../engine/slots.js'
 import poker from '../engine/poker.js'
-import roulette from '../engine/roulette.js'
+import roulette,{openMs,spinMs} from '../engine/roulette.js'
 const engines={blackjack,baccarat,craps,derby,slots,poker,roulette}
 const maximum={blackjack:3,baccarat:10,craps:5,derby:5,slots:60,poker:2,roulette:36}
-export function openTable(net,game,chips){
+export async function joinTable(net,game,token){
+ const restored=token?net.rounds.load(net.player,game,token):null
+ let recovered
+ if(restored?.submitted){
+   const {hash,stake}=restored.submitted
+   recovered={...await net.wagerReceipt(hash),game,stake}
+   restored.state.bets.push({id:recovered.id,stake})
+ }
+ const bet=restored?.state.bets[0]
+ if(bet){
+   const pending=await net.pending(bet.id)
+   if(pending&&(pending.player!==net.player||Number(pending.stake)!==bet.stake||pending.game!==(game==='derby'?0:4)))throw Error('Wager does not match this table')
+   // If another connection already settled, reconstruct only the display.
+   restored.closed=!pending
+ }
+ const table=openTable(net,game,await net.balance(),restored)
+ if(restored)await table.tick()
+ if(recovered)table.current().recovered=recovered
+ return table
+}
+export function openTable(net,game,chips,restored){
  if(!Object.hasOwn(engines,game))throw Error('Unknown venue')
  const engine=engines[game]
- let state={me:{id:net.player,game,name:'You',chips},room:{},self:{},bets:[],paid:0}
- let offset=0,current,last='',failed=false
+ const timed=game==='derby'||game==='roulette'
+ let state=restored?.state??{me:{id:net.player,game,name:'You',chips},room:{},self:{},bets:[],paid:0}
+ state.me.chips=chips
+ let offset=restored?.offset??0,current,last='',failed=false
+ let saved,stamp,alreadyClosed=restored?.closed
+
  function ctx(s,now,charges){
    const me=s.me
-   return {me,players:new Map([[me.id,me]]),self:s.self,room:s.room,now,int:randomInt,
+   return {me,players:new Map([[me.id,me]]),self:s.self,room:s.room,now,int:s.stream?n=>draw(s.stream,n):randomInt,
     take:n=>{
      if(!Number.isSafeInteger(n)||n<=0||n>me.chips||charges.length)throw Error('Insufficient BAY or invalid wager.')
      charges.push(n);me.chips-=n
@@ -33,12 +58,27 @@ export function openTable(net,game,chips){
  }
  function result(s,view,now){
    current={game,view,now,chips:s.me.chips,locked:!!s.bets.length,pending:s.bets.map(b=>b.id)}
+   if(timed&&net.rounds){
+     const mark=[s.room.race??s.room.round,s.bets[0]?.id??'',s.room.settled||s.room.paid].join('/')
+     if(mark!==stamp){
+       saved=net.rounds.save(net.player,game,{state:s,offset})
+       stamp=mark
+     }
+     current.snapshot=saved
+   }
    return current
  }
- result(state,engine.view(ctx(state,Date.now(),[])),Date.now())
+ if(!restored)result(state,engine.view(ctx(state,Date.now(),[])),Date.now())
  async function update(action){
    if(failed)throw Error('Reconnect to check this hand.')
-   const before=Date.now(),now=before-offset,stage=structuredClone(state),charges=[]
+   const before=Date.now(),stage=structuredClone(state),charges=[]
+   let now=before-offset
+   // A suspended tab may have missed the entire results window. Finish
+   // this ticket and show its receipt before starting another round.
+   if(timed&&stage.bets.length){
+     const end=game==='derby'?stage.room.end:stage.room.round+openMs+spinMs
+     if(now>end){offset+=now-end;now=end}
+   }
    const c=ctx(stage,now,charges)
    if(action){
      if(game==='poker'&&action.type==='join')throw Error('Testnet poker plays against Sol. Use practice for heads-up multiplayer.')
@@ -49,7 +89,13 @@ export function openTable(net,game,chips){
    const view=engine.view(c)
    if(charges.length){
      const stake=charges[0]
-     const id=await net.wager(game,stake)
+     if(timed)stage.stream={seed:randomBytes(32),index:0}
+     // Keep the same sealed draw even if the connection drops between
+     // submission and the ledger reply. Recovery only looks up this hash.
+     const savePending=timed&&net.rounds?hash=>net.rounds.save(net.player,game,{
+       state:stage,offset:offset+Date.now()-before,submitted:{hash,stake}
+     }):undefined
+     const id=await net.wager(game,stake,savePending)
      stage.bets.push({id,stake})
    }
    if(stage.bets.length&&finished(view)){
@@ -57,12 +103,12 @@ export function openTable(net,game,chips){
      try{
        for(const b of stage.bets){
          const payout=Math.min(total,b.stake*maximum[game])
-         await net.settle(b.id,payout,game)
+         if(!alreadyClosed)await net.settle(b.id,payout,game)
          total-=payout
        }
        if(total)throw Error('Settlement exceeds maximum')
        stage.me.chips=await net.balance()
-       stage.bets=[];stage.paid=0
+       stage.bets=[];stage.paid=0;delete stage.stream;alreadyClosed=false
      }catch(e){failed=true;throw e}
    }
    offset+=Date.now()-before

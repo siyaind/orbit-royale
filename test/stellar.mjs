@@ -73,3 +73,73 @@ test('ambiguous writes, duplicates and passkey approvals never trigger another s
    assert.equal(count,1)
  }
 })
+
+import {joinTable} from '../stellar-client/table.js'
+import {roundCodec} from '../stellar-client/round.js'
+
+for(const game of ['derby','roulette']){
+ test(game+' restores the same ticket and finish across instances without repeating the debit or payout',async t=>{
+   let now=1800000000000
+   t.mock.method(Date,'now',()=>now)
+   const key=Buffer.alloc(32,42)
+   let debits=0,credits=0,chips=10000
+   const host=()=>({
+     player:'alice',rounds:roundCodec(key,'https://royale.test','vault'),
+     balance:async()=>chips,
+     wager:async(g,n)=>{assert.equal(n,500);chips-=n;debits++;return '5'},
+     pending:async()=>credits?null:{player:'alice',game:game==='derby'?0:4,stake:500n},
+     settle:async(id,payout)=>{assert.equal(id,'5');credits++;chips+=payout}
+   })
+   const original=await joinTable(host(),game)
+   const v=original.current().view
+   const ticket=await original.act(game==='derby'?{type:'bet',race:v.track.race,horse:0,stake:500}:{type:'bet',round:v.round,spot:'red',amount:500})
+   assert.equal(ticket.chips,9500)
+   assert(ticket.snapshot)
+   const tampered=ticket.snapshot.slice(0,50)+(ticket.snapshot[50]==='x'?'y':'x')+ticket.snapshot.slice(51)
+   await assert.rejects(joinTable(host(),game,tampered))
+   await assert.rejects(joinTable({...host(),player:'bob'},game,ticket.snapshot))
+   await assert.rejects(joinTable(host(),game==='derby'?'roulette':'derby',ticket.snapshot))
+   now+=10000
+   const restored=await joinTable(host(),game,ticket.snapshot)
+   assert.deepEqual(restored.current().pending,['5'])
+   assert.equal(restored.current().chips,9500)
+   now+=100000
+   await restored.tick()
+   const missed=await joinTable(host(),game,ticket.snapshot)
+   assert.equal(missed.current().locked,false)
+   assert.deepEqual(missed.current().view,restored.current().view)
+   assert.equal(missed.current().chips,chips)
+   assert.equal(debits,1)
+   assert.equal(credits,1)
+   now+=900000
+   await assert.rejects(joinTable(host(),game,ticket.snapshot),/expired/)
+ })
+}
+
+test('lost wager acknowledgement is reconciled by hash before the round is restored',async t=>{
+ let now=1800000000000
+ t.mock.method(Date,'now',()=>now)
+ let snapshot,charges=0,payments=0,chips=10000
+ const net={player:'alice',rounds:roundCodec(Buffer.alloc(32,1),'https://example.org','vault'),
+   balance:async()=>chips,
+   wager:async(game,stake,remember)=>{
+      charges++;chips-=stake
+      snapshot=remember('accepted-hash')
+      throw Error('Lost reply')
+   },
+   wagerReceipt:async hash=>{assert.equal(hash,'accepted-hash');return {id:'500',hash,ledger:123}},
+   pending:async()=>payments?null:{stake:500n,game:0,player:'alice'},
+   settle:async(id,payout)=>{assert.equal(id,'500');payments++;chips+=payout}
+ }
+ const table=await joinTable(net,'derby')
+ await assert.rejects(table.act({type:'bet',race:1,horse:2,stake:500}),/Lost reply/)
+ const active=await joinTable(net,'derby',snapshot)
+ assert.equal(active.current().recovered.id,'500')
+ assert.equal(active.current().view.ticket.horse,2)
+ now+=60000
+ await active.tick()
+ const back=await joinTable(net,'derby',snapshot)
+ assert.deepEqual(back.current().view.receipt,active.current().view.receipt)
+ assert.equal(charges,1)
+ assert.equal(payments,1)
+})
