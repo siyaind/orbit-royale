@@ -1,20 +1,43 @@
 # Orbit Royale
 
-[Play Orbit Royale](https://orbit-royale.vercel.app) · [Stellar Testnet transactions](STELLAR.md) · [Vault source](stellar/src/lib.rs) · [Passkey account](account/src/lib.rs) · [Frontend](src/)
+**A 3D game night for friends on Stellar Testnet.** Walk through Palm Plaza, try seven casino games with one chip balance, or race a friend in Jockey Cup. All chips and prizes are test assets with no cash value.
 
-Explore Palm Plaza, meet friends, and play seven games with one BAY balance. The Testnet cashier supports account creation, a one-time 10,000 BAY welcome allocation, sponsored gameplay and two-way exchange at 1,000 BAY per test XLM. All assets have zero cash value. The ledger is public.
+[Play Orbit Royale](https://orbit-royale.vercel.app) · [Race a friend](https://orbit-royale.vercel.app/?play=jockey) · [Watch the demo race](https://orbit-royale.vercel.app/?play=jockey&race=236047649507347) · [Testnet transactions](STELLAR.md)
 
-## Jockey Cup on Stellar Testnet
+## Why play again?
 
-[Race a friend](https://orbit-royale.vercel.app/?play=jockey) · [Replay the four-rider tie](https://orbit-royale.vercel.app/?play=jockey&race=112617770473582) · [Public reserves](https://orbit-royale.vercel.app/?play=reserves) · [Protocol and live receipts](CHAMPIONSHIP.md)
+In the [demo duel](https://orbit-royale.vercel.app/?play=jockey&race=236047649507347), Ruby Rush won the start 63–20. That huge lead earned just two points. Blue Comet saved the boost for the sprint, took the bend and the finish, and won **4–2**. If you were Ruby, where would you spend those extra points in a rematch?
 
-Two or four players split 100 stamina across three sectors, choose one boost and commit a plan from the browser. A [Groth16 circuit](proofs/ride.circom) proves the allocations are legal. The [Soroban contract](cup/src/lib.rs) checks the proofs, scores each sector and awards a sponsored 0.1 test XLM from escrow. Entry is free. A passkey wallet can join without a BAY claim. Unlisted invites are discoverable on the public ledger. Keep your original tab open for the automatic reveal.
+- **Friends with a few minutes** can share a race link and play a two- or four-rider Cup. Each rider gets 100 stamina and one boost. Players commit before seeing each other's choices, then compare strategies in the replay.
+- **Game night hosts** can start a practice room, invite up to seven friends and move between venues together. Guests can explore and play with practice chips before creating a wallet.
+- **Competitive players** can enter public Cups and follow the weekly leaderboard. Unlisted races stay off the board. A community host could run a weekly challenge by sharing a replay and inviting the group to try a different strategy.
 
-**How to run** — Open either of the links above. To independently check two completed Cups, use Node 24 and run `npm run setup && node stellar-client/verify-cup.mjs`. No wallet or secrets are needed for verification. The downloadable code also includes a [local privacy experiment](https://orbit-royale.vercel.app/?play=lab) using sample note amounts. It cannot move live chips.
+## How to run
 
-**Project history** — Orbit Royale builds on our existing resort art, map and game engines. The Stellar passkey accounts, Testnet vault, hybrid settlement and proof-backed Cup are described separately so reviewers can identify the Stellar work.
+Open [the hosted game](https://orbit-royale.vercel.app) in a browser to explore as a guest. For a local practice session, use Node 22 or later and run `npm run local` from the repository root. See [local setup](#run-the-local-simulator) for details.
 
-## Try the hosted game
+### Jockey Cup on Stellar Testnet
+
+Open [Jockey Cup](https://orbit-royale.vercel.app/?play=jockey) with a passkey wallet. Entry is free and requires no BAY claim. Pick public matchmaking or send an unlisted invite to friends. Anyone with the race ID can join while seats remain, and IDs are visible on Stellar. Keep your tab open for the automatic reveal.
+
+Each browser generates a [Groth16 proof](proofs/ride.circom) that its rider followed the stamina and boost rules. The [Soroban contract](cup/src/lib.rs) verifies the proofs, scores each sector and distributes the sponsored 0.1 test XLM prize from escrow. [Inspect the demo payout](https://stellar.expert/explorer/testnet/tx/95d81e2e8a3a872cc2484c030955812f42b14be06564233786e300d33d7d8f9d) or [watch a four-rider tie](https://orbit-royale.vercel.app/?play=jockey&race=112617770473582).
+
+To check both races directly against Stellar, use Node 24 from the repository root. No wallet or secrets are needed.
+
+```sh
+npm run setup
+node stellar-client/verify-cup.mjs 236047649507347 112617770473582
+```
+
+[Race rules and proof details](CHAMPIONSHIP.md) · [Public reserves](https://orbit-royale.vercel.app/?play=reserves) · [Passkey account](account/src/lib.rs) · [Frontend](src/)
+
+### Seven games, one play stack
+
+Try Sunset Sevens, Blackjack, Baccarat, Craps, Poker, Roulette and Royal Derby. Reserve a stack once and switch games without signing each move. The browser can replay completed rounds against committed seeds. The operator handles moves and submits the final balance. Soroban enforces financial limits and settles the stack. The ledger is public.
+
+In the demo, [one 2,500 BAY reservation](https://stellar.expert/explorer/testnet/tx/4df7586047cf62cb0cfdd2cf7253de6f9f37c49e698bcb9852792a9f415123c4) covered ten rounds across all seven games. [One settlement returned 2,445 BAY](https://stellar.expert/explorer/testnet/tx/5ac814f1fe969d4e5ea61ca2f4f644d6fc17bfd9f36da863267e20f8886bf9e5) to the wallet.
+
+#### Cashier walkthrough
 
 1. Open the [cashier](https://orbit-royale.vercel.app/?play=cashier) in a full browser tab with a device lock and passkey support. Select **Create passkey wallet** once. Returning players use **Use existing passkey** on the same site.
 2. Claim the welcome allocation. To check the exchange first, redeem 1,000 BAY for 1 test XLM and buy the BAY back. Each transfer requires a passkey approval.
@@ -24,7 +47,7 @@ Two or four players split 100 stamina across three sectors, choose one boost and
 
 [Hybrid protocol, live receipts and verification](HYBRID.md) · [Soroban session contract](hybrid/src/lib.rs)
 
-For the original seven tables, players can replay every completed round against the committed seeds. The operator still handles moves, timing and submission of payouts. The contracts enforce financial limits but cannot resolve disputed moves. This is an unaudited Stellar Testnet demo.
+This is an unaudited Stellar Testnet demo. The contracts cannot resolve disputed off-chain moves. The separate [privacy experiment](https://orbit-royale.vercel.app/?play=lab) runs locally with sample amounts and cannot move live chips.
 
 ## Run the local simulator
 
@@ -87,6 +110,8 @@ The optional balance replay invokes the actual Rust vault in a fresh Soroban tes
 
 For the hosted path see the [vault](stellar/README.md), [transaction builder](stellar-client/README.md), [browser wallet](wallet/wire.js), [settlement engine](stellar-client/hybrid-table.js) and [WebSocket service](api/stellar.js).
 
-## Provenance
+## License
 
-This edition adapts our previously developed resort environment, game engines, table art, navigation and multiplayer code. This edition adds private rooms, proximity reactions, the physical kiosk, passkey accounts, shared BAY economy, treasury controls, Rust vault, Stellar transaction adapters and verification tooling. Fresh checkout timestamps do not indicate original authorship dates. No earlier Zama or Sepolia transaction is evidence of Stellar execution.
+Orbit Royale is free software under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). It comes without warranty.
+
+Third-party software, fonts and icons retain their own licenses. The browser build includes the notices for Three.js, Lucide and Outfit. The Testnet build also serves the [snarkjs license](https://orbit-royale.vercel.app/proofs/COPYING). The proof circuits use [circomlib](https://github.com/iden3/circomlib).

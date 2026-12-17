@@ -14,9 +14,9 @@ See [Jockey Cup](CHAMPIONSHIP.md) for multiplayer rules, zero-knowledge verifica
 
 [Session gateway](https://stellar.expert/explorer/testnet/contract/CD45FEJADU2YAQGZZ5OC433O75LOOGY2EN6XVJMMZ5VDUE24GV4CULOE) · [Deployment manifest](stellar-client/hybrid.json) · [Hybrid design and verification](HYBRID.md)
 
-All seven games now use one stack reservation and one combined settlement. Historical per-wager receipts below describe the previous version.
+All seven games share one reservation and one combined settlement. In the demo, session 49 [reserved 2,500 BAY](https://stellar.expert/explorer/testnet/tx/4df7586047cf62cb0cfdd2cf7253de6f9f37c49e698bcb9852792a9f415123c4) at ledger 6,299,539 and [returned 2,445 BAY](https://stellar.expert/explorer/testnet/tx/5ac814f1fe969d4e5ea61ca2f4f644d6fc17bfd9f36da863267e20f8886bf9e5) at ledger 6,299,593. The session covered ten rounds. The separate vault tests below exercise individual wagers.
 
-## Historical seven-game run
+## Vault tests for individual wagers
 
 The test used a Chromium virtual passkey, the browser wallet transport, the game service and real Testnet transactions. The numbers below link to individual ledger transactions. The passkey account redeemed 1,000 BAY for one test XLM and bought the BAY back before playing. Each row shows one charge and the gross return. Poker had two charges in one hand.
 
