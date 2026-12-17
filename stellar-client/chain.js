@@ -1,3 +1,4 @@
+import {recoveries} from './recovery.js'
 import {derbyHistory} from './history.js'
 import {roundCodec} from './round.js'
 import {tickets} from './ticket.js'
@@ -65,6 +66,7 @@ export function chain(origin,ask,emit){
  }
  async function claimStep(body){
    resume(body.ticket,body.key)
+   if(body.step==='recoveries')return {value:await recoveries(bridge,player,body.ids)}
    if(body.step==='history')return {value:await derbyHistory(rpcServer,vault,player)}
    if(body.step==='status'||await read('claimed'))return {value:await status()}
    if(body.step==='prepare'){
@@ -167,8 +169,9 @@ export function chain(origin,ask,emit){
   settle:(id,payout,game)=>commit({type:'settle',id,payout,game}),
   refund:async id=>{
     if(!/^[1-9][0-9]{0,19}$/.test(id))throw Error('Invalid wager ID')
-    const b=await bridge.read({type:'pending',id})
-    if(!b||b.player!==player)throw Error('No pending wager for this wallet')
+    const [bet]=await recoveries(bridge,player,[id])
+    if(!bet)throw Error('This wager is no longer pending.')
+    if(bet.seconds)throw Error('This wager is still within its settlement window.')
     await commit({type:'refund',id})
     return status()
   }}

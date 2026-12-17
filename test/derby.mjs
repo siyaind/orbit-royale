@@ -163,3 +163,68 @@ test('a slow settlement cannot show a default winner, finish or loss',()=>{
   assert.equal(netReturn({stake:50,paid:160}),'160 BAY returned · +110 net')
   assert.equal(netReturn({stake:500,paid:500}),'500 BAY returned · 0 net')
 })
+
+import {derbyClock} from '../src/derby-clock.js'
+
+test('Testnet Derby playback crosses smoothly through delayed packets and settlement without a rewind',()=>{
+ const ctx=setup(n=>n-1)
+ derby.act(ctx,bet(0,500))
+ let t=0
+ const clock=derbyClock(()=>t)
+ function sample(when,delay){
+   ctx.now=when
+   t=when+delay
+   const view=derby.view(ctx)
+   view.ticket.id='101'
+   clock.update({now:when,view})
+   return view
+ }
+ const {track}=sample(0,0)
+ t=track.close
+ assert.equal(clock.now(),t)
+ let current=track,lastTime=0,previous
+ const order=[]
+ for(let ms=0;ms<=24500;ms+=10){
+   t=track.start+ms
+   // The last track packet arrives over a second after the physical finish.
+   if(ms%240===0&&ms<=22800)current=sample(t-1200,1200).track
+   const now=clock.now()
+   assert.ok(now>lastTime)
+   lastTime=now
+   const pos=[0,1,2,3].map(i=>runState(current,now,i).fraction)
+   if(ms>=20200)pos.forEach((x,i)=>{
+     assert.ok(x>previous[i]&&x-previous[i]<.002,`no stall or jump at the stripe t=${ms}, lane ${i}, change ${x-previous[i]}`)
+     if(previous[i]<2&&x>=2)order.push(i)
+   })
+   previous=pos
+ }
+ t=track.end+8500
+ const before=clock.now()
+ const result=sample(track.end,8500)
+ assert.deepEqual(order,result.result)
+ assert.equal(clock.now(),before)
+ t+=8000
+ assert.equal(clock.now(),track.next)
+})
+
+test('a late final Derby packet resumes in place instead of jumping over the stripe',()=>{
+ const ctx=setup()
+ let t=0
+ const clock=derbyClock(()=>t)
+ clock.update({view:derby.view(ctx),now:0})
+ const start=ctx.room.start
+ ctx.now=start+20200
+ t=ctx.now
+ clock.update({view:derby.view(ctx),now:ctx.now})
+ t=start+24500
+ const delayed=clock.now()
+ assert.ok(delayed<start+20900)
+ t+=30
+ assert.ok(clock.now()>delayed)
+ const before=clock.now()
+ ctx.now=start+21400
+ clock.update({view:derby.view(ctx),now:ctx.now})
+ assert.ok(Math.abs(clock.now()-before)<.01)
+ t+=600
+ assert.ok(clock.now()>start+21300)
+})

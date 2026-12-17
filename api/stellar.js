@@ -20,7 +20,7 @@ const server=createServer(async(req,res)=>{
      if(raw.length>24000){res.statusCode=413;return res.end('{}')}
    }
    const body=JSON.parse(raw)
-   if(!['prepare','confirm','status','history'].includes(body?.step))throw Error('Unknown step')
+   if(!['prepare','confirm','status','history','recoveries'].includes(body?.step))throw Error('Unknown step')
    const events=[]
    const net=chain(req.headers.origin,async()=>body.approval,event=>events.push(event))
    const result=await net.claimStep(body)

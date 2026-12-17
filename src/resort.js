@@ -15,6 +15,7 @@ import slots from './games/slots.js'
 import craps from './games/craps.js'
 import baccarat from './games/baccarat.js'
 import derby from './games/derby.js'
+import {derbyClock} from './derby-clock.js'
 import {testnet} from './testnet.js'
 import {cashier} from './cashier.js'
 import {progressPanel} from './progression.js'
@@ -53,7 +54,7 @@ for(const x of [-12.5,12.5])for(const z of [-7.95,-15.48])if(x>0||z!==-7.95)poin
 export function resort(game,input,hero,shadow,sonic){
  const {position:p,camera}=game,sceneGuests=social(game)
  game.ticks.push(sceneGuests.tick)
- let live=null,isLive=false
+ let live=null,isLive=false,practiceClock
  let me=null,avatar=0,outfit=0,roster=[],panel='',busy=false,requested=null,active='',mount,focused
  let toastTimer,newPlayer=true,lastSend=0,near,lastView=null
  let focusAt=0,resetAngle,focusPoint,ownMesh=hero.root.children[0]
@@ -104,14 +105,14 @@ export function resort(game,input,hero,shadow,sonic){
     clearTimeout(toastTimer);toastTimer=setTimeout(()=>m.hidden=true,4100)
  }
  function balance(){
-    if(!me)return
+    if(!me&&!live)return
     const showing=live||me
     $('#myname').textContent=visitor()
     const asset=live||me.wallet?' BAY':' practice'
     $('#chips').textContent=money(showing.chips)+asset
     if(classic){
        $('#bay-stack span').textContent=money(showing.chips)+asset
-       $('#bay-stack').classList.toggle('needs-refill',me.chips<100)
+       $('#bay-stack').classList.toggle('needs-refill',showing.chips<100)
     }
     $('#profile').classList.toggle('member',!!live||!!me.wallet)
  }
@@ -150,6 +151,10 @@ export function resort(game,input,hero,shadow,sonic){
        if(!isLive&&active&&active!=='cup'&&active!==me.game&&mount){
           close();toast('Your seat expired while you were away. Choose a game to sit down again.')
        }
+       if(!isLive&&active==='derby'&&me.game==='derby'&&view?.track){
+         practiceClock??=derbyClock()
+         practiceClock.update({now:net.now(),view})
+       }
        if(!isLive&&classic&&me.game&&active===me.game&&view){lastView=view;mount?.update(view)}
        if(newPlayer){
           newPlayer=false
@@ -171,7 +176,7 @@ export function resort(game,input,hero,shadow,sonic){
    input.clear();input.cancel();game.manual()
    friends.open()
  }
- game.now=()=>isLive?counter.now():net.now
+ game.now=()=>isLive?counter.now():practiceClock?.now()??net.now()
  const counter=(ORBIT_TESTNET?testnet:cashier)({toast,
  onView:v=>{
    if(!isLive||v.game!==active)return
@@ -223,8 +228,8 @@ export function resort(game,input,hero,shadow,sonic){
  function end(){
    mount?.destroy?.();mount=null
    if(isLive)counter.leave()
-   isLive=false;delete box.dataset.testnet
-   if(active&&active!=='cup')net.request('leave')
+   isLive=false;practiceClock=null;delete box.dataset.testnet
+   if(active&&active!=='cup'&&net.online)net.request('leave')
    active='';game.playing=false;focused=null;game.pauseWorld=false
    hero.root.visible=shadow.visible=true
  }
@@ -294,7 +299,7 @@ export function resort(game,input,hero,shadow,sonic){
  async function play(id,a=points.find(pt=>pt.id===id),initial='derby'){
     if(id==='cup'||id==='cashier')return openDesk()
     if(busy||active||!ids.includes(id))return
-    if(id!=='cup'&&!net.online){toast('Connecting to the resort. Try again shortly.');return}
+    if(!live&&!net.online){toast('Connecting to the resort. Try again shortly.');return}
     if(counter.busy){toast('Please wait for the cashier.');return}
     if(live&&!counter.canPlay())return openDesk()
     busy=true
@@ -306,7 +311,7 @@ export function resort(game,input,hero,shadow,sonic){
        sound:s=>sonic[s]?.(),
        async send(action){
           if(busy||active!==id||!root.isConnected)return false
-          if(me.wallet&&!counter.canPlay()){openDesk();return false}
+          if(me?.wallet&&!counter.canPlay()){openDesk();return false}
           busy=true
           try{return isLive?await counter.action(action):await net.request('act',{id,action})}finally{busy=false}
        }}
@@ -323,10 +328,12 @@ export function resort(game,input,hero,shadow,sonic){
           focusPoint=a.cam
           active=id;lastView=null
           root.innerHTML='<div class="bay-wait">Taking your seat…</div>'
-          let ok=await net.request('join',{id})
-          if(ok&&isLive)ok=await counter.enter(id)
+          // The resort socket shares presence. A Testnet seat is opened
+          // independently by the passkey session, even during a room restart.
+          if(isLive&&net.online)void net.request('join',{id})
+          const ok=isLive?await counter.enter(id):await net.request('join',{id})
           if(!root.isConnected||active!==id)return
-          if(!ok||!lastView){close();return}
+          if(!ok||!lastView){if(ok)toast('Could not load this table. Try again.');close();return}
           if(id==='derby')game.derbyStatus=lastView.track
        }else active=id
        root.replaceChildren()

@@ -64,3 +64,5 @@
 #stellar-cashier .sc-race{display:grid;gap:5px;padding:10px 0;border-top:var(--line)}
 #stellar-cashier .sc-race b{color:var(--gold)}
 #stellar-cashier .sc-race .sc-tabs{gap:18px;padding:0;background:none}
+#stellar-cashier .or-recovery:empty{display:none}
+#stellar-cashier .or-recovery{display:grid;gap:6px}
