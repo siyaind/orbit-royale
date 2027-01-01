@@ -8,7 +8,9 @@ For a quick review, [replay a two-player race](https://orbit-royale.vercel.app/?
 
 The resort stays on its original domain for passkey continuity. Return to the play page for the Academy. Arena wallets, balances and private rooms are separate from the resort. The [arena guide](trading/README.md) explains the earlier Mirage Bay code, single price signer, testing limits, Android build and simulated features. The [20-session report](trading/proof/local-rooms.json) is a local browser test, not a human pilot.
 
-[Watch the demo on YouTube](https://youtu.be/9_tXKzRTkM0) · [Play Orbit Royale](https://orbit-royale.vercel.app) · [Race a friend](https://orbit-royale.vercel.app/?play=jockey) · [Replay the race in-game](https://orbit-royale.vercel.app/?play=jockey&race=236047649507347) · [Testnet transactions](STELLAR.md)
+[Watch the three-minute walkthrough](https://orbit-royale-play.vercel.app/demo.html) · [Android preview, captions and test reports](https://github.com/siyaind/orbit-royale/releases/tag/v1.1.0)
+
+[Watch the original race demo on YouTube](https://youtu.be/9_tXKzRTkM0) · [Play Orbit Royale](https://orbit-royale.vercel.app) · [Race a friend](https://orbit-royale.vercel.app/?play=jockey) · [Replay the race in-game](https://orbit-royale.vercel.app/?play=jockey&race=236047649507347) · [Testnet transactions](STELLAR.md)
 
 ## Why play again?
 

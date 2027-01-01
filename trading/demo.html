@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141125">
+<title>Orbit Royale · Three-minute walkthrough</title>
+<link rel="icon" href="/orbit.svg">
+<link rel="stylesheet" href="/arena.css">
+<style>
+main{width:min(1100px,94%);margin:auto;padding:24px 0}
+header,header a,.chapters,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{justify-content:space-between}
+header a{font-size:22px;font-weight:700;gap:8px;text-decoration:none}
+header span,footer{font-size:14px;color:#c0bcd7}
+video{display:block;max-height:73vh;width:100%;border-radius:16px;background:#080713;margin:20px 0 14px}
+.chapters{gap:8px;margin-bottom:18px}
+.chapters button{padding:10px 13px;font-size:14px;border-radius:13px;background:#2d2442}
+.chapters button span{color:#8df5d4;font-variant-numeric:tabular-nums}
+footer a{color:#ffda8b}
+</style>
+</head>
+<body>
+<main>
+<header><a href="/"><img width="36" src="/orbit.svg" alt="">Orbit Royale</a><span>Stellar Testnet · Narrated walkthrough · 3 min</span></header>
+<video aria-label="Orbit Royale gameplay walkthrough with open captions" controls playsinline preload="metadata" poster="/palm-plaza.png" src="/Orbit-Royale.mp4"></video>
+<nav class="chapters" aria-label="Jump to chapter">
+<button data-time="0"><span>0:00</span> Resort</button>
+<button data-time="16"><span>0:16</span> Jockey Cup</button>
+<button data-time="59"><span>0:59</span> Academy</button>
+<button data-time="82"><span>1:22</span> Private practice</button>
+<button data-time="138.8"><span>2:19</span> XLM replay</button>
+<button data-time="162"><span>2:42</span> Testnet receipt</button>
+</nav>
+<footer><a href="/">Play Orbit Royale →</a><span>AI narration · Captions included · Practice rounds use simulated prices</span><a href="https://github.com/siyaind/orbit-royale/releases/tag/v1.1.0">Downloads</a></footer>
+</main>
+<script>
+const video=document.querySelector('video')
+for(const button of document.querySelectorAll('[data-time]'))button.onclick=()=>{
+  video.currentTime=Number(button.dataset.time)
+  video.play().catch(()=>{})
+}
+</script>
+</body>
+</html>
