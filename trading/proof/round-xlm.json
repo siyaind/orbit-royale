@@ -1,0 +1,38 @@
+{
+  "start": 1798283160,
+  "seats": [
+    {
+      "who": "GDYOWISEIOUVXUQONWDPT4JGML2SMWJEIAXKCD4F65CK72PEDYNVYBZX",
+      "side": 0,
+      "leverage": 1000
+    },
+    {
+      "who": "GAXDG3M2VYFIHWDFELKYLKJI4OHIVIJ4CC3ZVH3R2EXQUE7XDS3FV35C",
+      "side": 1,
+      "leverage": 2000
+    }
+  ],
+  "bars": [
+    [
+      1798283160,
+      115470,
+      115470,
+      115470,
+      115470
+    ],
+    [
+      1798283220,
+      115470,
+      115470,
+      115470,
+      115470
+    ],
+    [
+      1798283280,
+      115546,
+      115560,
+      115546,
+      115560
+    ]
+  ]
+}

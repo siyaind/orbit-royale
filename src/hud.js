@@ -14,7 +14,7 @@ const commands=[
 export function hud(game,input,sonic){
  const p=game.position
  el('interface').innerHTML=`
- <div id="place" class="glass"><div class="sun">${icon(Orbit)}</div><div><b>Orbit Royale · Local</b><strong id="zone">Palm Plaza</strong></div></div>
+ <div id="place" class="glass"><div class="sun">${icon(Orbit)}</div><div><b>Orbit Royale · ${ORBIT_TESTNET?'Testnet':'Local'}</b><strong id="zone">Palm Plaza</strong></div></div>
  <nav>${btn('audio',VolumeX,'Turn sound on')+btn('camera',Camera,'First-person view (C)')+btn('expand',Maximize,'Enter fullscreen')+btn('help',CircleHelp,'Controls (H)')}</nav>
  <button id="radar" aria-label="Open district map (M)" title="District map (M)"><canvas id="mini" width="512" height="512"></canvas><b>N</b><span>${icon(MapIcon)}${key('M')}</span></button>
  <div class="glass" id="hints"><span>${walkKeys} Move</span><span>${key('Shift')} Sprint</span><span>${key('Space')} Jump</span><span>${icon(Mouse)} Drag to look</span></div>

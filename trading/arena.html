@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#110e22">
+  <link rel="icon" href="/orbit.svg">
+  <title>Trading Academy · Orbit Royale</title>
+  <link href="/arena.css" rel="stylesheet">
+  <script type="module" src="/arena.js"></script>
+</head>
+<body>
+  <main class="hub">
+    <header>
+      <a href="/" class="resort"><i data-lucide="arrow-left"></i> Orbit Royale</a>
+      <button id="friends-button" data-do="friends"><i data-lucide="users"></i><span>Friends<small id="count">Connecting</small></span></button>
+      <button id="account" data-do="account">Arena wallet</button>
+    </header>
+    <p id="offline-note" role="status" hidden>Online rooms are unavailable. Lessons, replay and bot practice still work on this device.</p>
+    <section class="lessonHero">
+      <svg class="orbitArt" aria-hidden="true" viewBox="0 0 460 320">
+        <defs>
+          <radialGradient id="glow" cx=".28" cy=".17" r=".84">
+            <stop stop-color="#fff6bf"/><stop offset=".32" stop-color="#ffa675"/><stop offset=".68" stop-color="#ce558b"/><stop offset="1" stop-color="#4c2872"/>
+          </radialGradient>
+          <linearGradient id="trail"><stop stop-color="#51ecc5"/><stop offset="1" stop-color="#feffdd"/></linearGradient>
+        </defs>
+        <g transform="rotate(-23 230 160)" fill="none" stroke="#fcddb9">
+          <ellipse cx="230" cy="160" rx="240" ry="76" opacity=".24"/>
+          <ellipse cx="230" cy="160" rx="210" ry="60" opacity=".7"/>
+          <circle cx="230" cy="160" r="117" stroke="none" fill="url(#glow)"/>
+          <path d="M20 160a210 60 0 0 0 420 0" stroke-width="3"/>
+          <circle cx="410" cy="129" r="9" fill="#ffe9ac"/>
+        </g>
+        <g stroke="url(#trail)" fill="none" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+          <path d="M48 239L132 161 173 191 254 107 308 139 392 53M360 53H392V85"/>
+        </g>
+        <path fill="#ffecb8" d="M80 50l4 13 13 4-13 4-4 13-4-13-13-4 13-4zM379 207l3 10 10 3-10 3-3 10-3-10-10-3 10-3z"/>
+      </svg>
+      <span class="eyebrow">Trading Academy</span>
+      <h1>Learn the risk.<br>Play the market.</h1>
+      <p>See how leverage changes a trade. Try a daily challenge, then replay an XLM round with a different position.</p>
+      <div class="row">
+        <button data-do="academy">Start a lesson <i data-lucide="arrow-right"></i></button>
+        <button data-do="replay">Try the replay</button>
+      </div>
+    </section>
+    <section class="modes">
+      <button data-do="royale"><i data-lucide="zap"></i><b>Liquidation Royale</b><span>Pick a side and your leverage. Compete to survive the price moves.</span><strong>XLM or BTC ↗</strong></button>
+      <button data-do="bull"><i data-lucide="arrow-left-right"></i><b>Bull vs Bear</b><span>Join a team and compare the outcome of long and short positions.</span><strong>XLM or BTC ↗</strong></button>
+      <button data-do="friends"><i data-lucide="users"></i><b>Private practice</b><span>Play with up to 20 people for simulated markets or a derby. No wallet needed.</span><strong>Open a room ↗</strong></button>
+    </section>
+    <nav aria-label="Arena evidence">
+      <button data-do="prices"><i data-lucide="refresh-cw"></i>Price checks</button>
+      <button data-do="leaders"><i data-lucide="trophy"></i>Leaderboard</button>
+      <button data-do="proof"><i data-lucide="shield-check"></i>Proof Center</button>
+    </nav>
+    <footer>Practice uses simulated prices and points. Testnet play uses a separate arena wallet and BAY balance, independent of your resort passkey. No real money.</footer>
+  </main>
+  <dialog id="pop" aria-labelledby="title"></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

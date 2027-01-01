@@ -1,0 +1,199 @@
+#friends-button small{color:#88e8c3}
+#friends-button.in-room{background:#144039f7;border-color:#75efc96b}
+.friend-user {
+  font-size: 14px;
+  margin: -4px 0 12px;
+  color: #9bebd3;
+  font-weight: 800;
+}
+.friend-user > span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+  background: #77e9c1;
+  margin-right: 8px;
+  vertical-align: 2px;
+}
+.friend-tile,
+.friend-invite {
+  background: radial-gradient(ellipse at 15% 0, #213a46, transparent 77%), #101726;
+  border: 1px solid var(--stroke);
+  border-radius: 15px;
+  padding: 16px;
+  margin-bottom: 13px;
+}
+#join-room,
+.friend-invite {
+  background: #0e1322aa;
+}
+.friend-picks,
+.friend-join,
+.friend-invite {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  flex-wrap: wrap;
+}
+.friend-join,
+.friend-picks {
+  margin-top: 11px;
+}
+.friend-join input {
+  flex: 1 1 150px;
+}
+.friend-join button {
+  flex: 1 1 auto;
+}
+.friend-picks .pick {
+  padding: 8px 6px;
+  font-size: 13px;
+  min-width: 62px;
+  white-space: normal;
+}
+.friend-picks [aria-pressed='true'] {
+  background: #62553b70;
+  color: var(--gold);
+}
+.friend-track {
+  margin-top: 12px;
+  background: #153634;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.friend-lane {
+  display: flex;
+  align-items: center;
+  padding: 0 9px;
+  border-bottom: 1px dashed #ffffff26;
+  height: 46px;
+  color: var(--silk);
+}
+.friend-lane span {
+  font-size: 12px;
+  width: 76px;
+  font-weight: 800;
+}
+.friend-lane div {
+  position: relative;
+  flex: 1;
+  margin-right: 59px;
+}
+.friend-lane i {
+  width: 59px;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+.friend-lane svg {
+  display: block;
+  width: 100%;
+}
+#friends label {
+  font-weight: 750;
+}
+#friends .block {
+  margin-top: 3px;
+}
+.friend-game {
+  color: var(--gold);
+  font-size: 14px;
+  margin-bottom: 12px;
+}
+.friend-invite {
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 15px;
+}
+.friend-invite small {
+  color: var(--soft);
+  font-size: 11px;
+}
+#room-code {
+  display: block;
+  letter-spacing: 0.09em;
+  user-select: all;
+  font-size: 15px;
+}
+.friend-chart {
+  aspect-ratio: 510/160;
+  margin: 5px 0;
+}
+.friend-chart svg {
+  display: block;
+  width: 100%;
+}
+#friends .friend-status {
+  margin: 10px 0 0;
+  text-align: center;
+  color: #94dfcf;
+}
+.friend-roster {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+.friend-roster li {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 9px 10px;
+  border-bottom: 1px solid #ffffff12;
+}
+.friend-roster li.mine {
+  background: #50f3bf10;
+  border-radius: 9px;
+}
+.friend-roster li span {
+  overflow-wrap: anywhere;
+}
+.friend-roster li b {
+  text-align: right;
+}
+.friend-roster small {
+  font-weight: 800;
+  margin-left: 4px;
+  color: var(--gold);
+}
+.friend-foot {
+  margin-top: 14px;
+}
+#pop[data-page='friends'] #msg:not(:empty) {
+  position: sticky;
+  bottom: 0;
+  background: #1f2a40;
+  border: 1px solid var(--stroke);
+  padding: 10px;
+  border-radius: 10px;
+  z-index: 1;
+}
+@media (max-width: 460px) {
+  #pop[data-page='friends'] {
+    padding: 15px;
+  }
+  .friend-tile,
+  .friend-invite {
+    padding: 11px;
+  }
+  .friend-picks {
+    gap: 5px;
+  }
+  .friend-picks .pick {
+    font-size: 12px;
+    padding: 6px 4px;
+    min-width: 55px;
+  }
+  #friends .outline {
+    padding: 9px 12px;
+  }
+  #room-code {
+    font-size: 13px;
+    letter-spacing: 0.045em;
+  }
+  #friends .friend-invite button {
+    flex: 1;
+  }
+}

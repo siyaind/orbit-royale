@@ -1,3 +1,4 @@
+import {handleArena} from '../trading/server.mjs'
 import {readFileSync} from 'node:fs'
 import {createServer} from 'node:http'
 const port=+(process.env.PORT||3325)
@@ -11,7 +12,8 @@ if(!process.env.ORBIT_SPONSOR||!process.env.ORBIT_OPERATOR)throw Error('Configur
 const {default:chain}=await import('../api/stellar.js')
 const {liveServer}=await import('../api/live.js')
 const play=liveServer(null)
-const server=createServer((req,res)=>{
+const server=createServer(async(req,res)=>{
+ if(await handleArena(req,res))return
  if(req.url==='/api/stellar')return chain.emit('request',req,res)
  if(/^\/proofs\/[a-z0-9.]+$/i.test(req.url)){
    res.setHeader('content-type',req.url.endsWith('.js')?'application/javascript':req.url.endsWith('.wasm')?'application/wasm':'application/octet-stream')

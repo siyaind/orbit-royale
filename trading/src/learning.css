@@ -1,0 +1,335 @@
+.shortcuts {
+  gap: 8px;
+}
+.shortcuts button {
+  padding-inline: 14px;
+}
+@media (min-width: 1191px) and (max-width: 1750px) {
+  .hints {
+    left: 37%;
+  }
+  .hints span:last-child {
+    display: none;
+  }
+}
+@media (max-width: 1230px) {
+  .hints {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .shortcuts {
+    grid-template-columns: 43px minmax(0, 113px);
+  }
+  .shortcuts [data-do='royale'],
+  .shortcuts [data-do='academy'] {
+    grid-column: span 2;
+  }
+  .shortcuts button {
+    padding-inline: 7px;
+    min-height: 42px;
+  }
+  .shortcuts [data-do='games'] {
+    font-size: 13px;
+  }
+  #landmark {
+    bottom: 170px;
+  }
+}
+@media (max-width: 334px) {
+  .touch {
+    transform: scale(0.82);
+    transform-origin: bottom left;
+  }
+}
+@media (max-height: 495px) {
+  #landmark {
+    bottom: 22px;
+  }
+}
+#picker .gameGroup,
+#picker .mainGames {
+  grid-column: 1/-1;
+}
+#picker .gameGroup {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+#picker .gameGroup h3 {
+  font-size: 18px;
+  margin: 4px 0 0;
+}
+.mainGames,
+.learnMenu {
+  display: grid;
+  gap: 10px;
+}
+.mainGames {
+  grid-template-columns: 1fr 1fr 0.92fr;
+}
+#picker .mainGames .tile {
+  height: 100%;
+  min-height: 156px;
+  aspect-ratio: auto;
+}
+#picker .mainGames .tile > svg {
+  height: 153%;
+  top: -24%;
+}
+#picker .mainGames .tile strong {
+  font-size: 19px;
+}
+#picker .learnMenu button {
+  font-size: 14px;
+  padding: 9px;
+}
+#picker .tile {
+  aspect-ratio: 1.3;
+}
+@media (min-width: 761px) {
+  dialog #picker {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  #picker .tile:after {
+    background: linear-gradient(0deg, #180c24 6%, #160c24eb 25%, transparent 75%);
+  }
+}
+@media (max-width: 760px) {
+  .mainGames {
+    grid-template-columns: 1fr 1fr;
+  }
+  .learnMenu {
+    grid-column: span 2;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .learnMenu .gold {
+    grid-column: span 2;
+  }
+  #picker .tile {
+    aspect-ratio: 0.99;
+  }
+  #picker .gameGroup h3 {
+    font-size: 15px;
+  }
+  #picker .gameGroup span {
+    font-size: 11px;
+  }
+  #picker .mainGames .tile strong {
+    font-size: 16px;
+  }
+}
+dialog[data-page='arena'] .tabs button {
+  padding-inline: 10px;
+}
+.feedButton {
+  font-size: 12px;
+  color: var(--gold);
+  font-weight: 800;
+}
+#market #paid p {
+  margin-bottom: 2px;
+}
+#market .practiceTip {
+  color: #68e9c8;
+  font-weight: 800;
+  margin-top: 6px;
+}
+#recording .ticker {
+  padding-bottom: 5px;
+}
+#recording .replaySeat {
+  padding: 9px 0;
+}
+#recording .replaySeat small {
+  margin-top: 0;
+}
+
+#recording .replaySeat > :last-child {
+  text-align: right;
+  min-width: 103px;
+}
+.replayActions {
+  display: flex;
+  gap: 9px;
+}
+.replayActions button {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 9px;
+}
+.replayActions .gold {
+  flex: 1.55;
+}
+dialog[data-page='replay'] .replaySteps {
+  margin: 10px 0;
+}
+#whatIf {
+  margin-top: 10px;
+  padding: 13px 16px;
+  border: 1px solid #ffcf5954;
+  border-radius: 15px;
+  background: #100d2070;
+}
+#whatIf > .between {
+  font-size: 14px;
+}
+#whatIf .multipliers {
+  grid-template-columns: repeat(4, 1fr);
+  margin: 10px 0;
+}
+#whatIf button {
+  padding: 5px 2px;
+  font-size: 13px;
+}
+#whatIf p {
+  margin: 3px 0 0;
+}
+#whatIfResult {
+  font-variant-numeric: tabular-nums;
+}
+.leverageMeter {
+  position: relative;
+  height: 9px;
+  background: #ffffff1a;
+  border-radius: 5px;
+  margin: 11px 0;
+}
+.leverageMeter div {
+  height: 100%;
+  border-radius: 5px;
+  background: currentColor;
+  transition: width 0.2s;
+}
+.leverageMeter i {
+  position: absolute;
+  top: -4px;
+  height: 17px;
+  width: 3px;
+  background: var(--gold);
+  border-radius: 2px;
+}
+#pricePanel {
+  font-variant-numeric: tabular-nums;
+}
+.quotes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 12px 0;
+}
+.quotes strong {
+  font-size: clamp(17px, 3.8vw, 25px);
+  display: block;
+  letter-spacing: -0.04em;
+}
+.quotes .ticker {
+  min-width: 0;
+}
+.feedDetail {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+  font-size: 14px;
+}
+.feedDetail b {
+  display: block;
+}
+.feedDetail span,
+.quotes small {
+  color: var(--soft);
+  font-size: 12px;
+}
+.priceNote {
+  background: #ffffff09;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--stroke);
+}
+@media (max-width: 480px) {
+  #recording .replaySeat > :last-child {
+    min-width: 0;
+  }
+
+  #recording .replaySeat small {
+    font-size: 9px;
+  }
+  #recording .replaySeat {
+    font-size: 11px;
+  }
+  #recording .between {
+    font-size: 12px;
+  }
+  .quotes {
+    gap: 6px;
+  }
+  .quotes .ticker {
+    padding: 10px;
+  }
+  .quotes small {
+    font-size: 11px;
+  }
+  #whatIf {
+    padding: 10px;
+  }
+  .replayActions button {
+    font-size: 12px;
+  }
+}
+@media (min-width: 761px) and (max-height: 790px) {
+  dialog[data-page='replay'] {
+    width: min(94%, 704px);
+    padding: 14px 22px;
+  }
+  dialog[data-page='replay'] h2 {
+    font-size: 24px;
+    margin: -4px 0 4px;
+  }
+  dialog[data-page='replay'] .replaySteps {
+    margin: 8px 0;
+  }
+  #recording .replaySeat {
+    padding: 8px 0;
+  }
+  #recording .replaySeat small {
+    display: inline;
+    margin-left: 8px;
+  }
+  #recording .track {
+    margin: 7px 0;
+  }
+  #recording .ticker {
+    padding-top: 10px;
+  }
+  #recording .ticker p {
+    margin: 6px 0;
+  }
+  #whatIf {
+    padding: 9px 14px;
+  }
+  #whatIf .multipliers {
+    margin: 6px 0;
+  }
+  #whatIf .leverageMeter {
+    margin: 7px 0;
+  }
+  #whatIf p {
+    line-height: 1.3;
+  }
+}
+@media (min-width: 761px) and (max-height: 800px) {
+  #picker .tile:not(.mainGames .tile) {
+    aspect-ratio: 1.58;
+  }
+  dialog[data-page='games'] {
+    padding-block: 14px;
+  }
+  dialog[data-page='games'] h2 {
+    margin: 0;
+  }
+  dialog[data-page='games'] {
+    max-height: 96dvh;
+  }
+}

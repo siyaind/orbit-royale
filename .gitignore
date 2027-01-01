@@ -24,3 +24,17 @@ stellar/test_snapshots/
 .vercel
 /cup/test_snapshots/
 /cup/target/
+
+.local/
+*.seed
+*.sqlite*
+*.jks
+*.keystore
+*.apk
+trading/**/target/
+trading/**/test_snapshots/
+android/.gradle/
+android/**/build/
+android/local.properties
+
+*.p12

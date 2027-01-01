@@ -163,3 +163,25 @@
  #place .sun,#online svg{display:none}
  #bank-strip #profile{padding-right:4px}
 }
+
+#academy-dock,.arena-nav a{display:inline-flex;align-items:center;justify-content:center;gap:7px;pointer-events:auto;text-decoration:none;font-weight:700;color:#90f7d8}
+#academy-dock{border:1px solid #83ebca66;border-radius:17px;height:48px;padding:0 16px;background:#15122bea;font-size:16px}
+#academy-dock svg,.arena-nav svg{height:21px;width:21px}
+.arena-nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:14px 20px}
+.arena-nav a{font-size:14px;background:#2c243e;border:1px solid #fff2;border-radius:13px;padding:10px 13px;color:#ffedcd}
+.arena-nav a:first-child{background:#85f1d4;color:#161127}
+#academy-dock:hover,.arena-nav a:hover{color:#110f24;background:#ffdb86}
+@media(pointer:coarse),(max-width:960px){
+ #academy-dock{position:absolute;top:calc(100% + 7px);right:0;height:37px;font-size:14px;border-radius:13px;padding:0 11px}
+ .arena-nav a{padding:8px 10px;font-size:13px}
+}
+@media(min-width:781px) and (max-width:960px) and (pointer:fine){#academy-dock{top:auto;bottom:calc(100% + 7px)}}
+
+@media(min-width:961px) and (pointer:fine){
+ #academy-dock{position:absolute;bottom:calc(100% + 6px);right:0;height:42px;font-size:15px}
+ body:has(#jockey-dock) #hints{right:calc(var(--g) + 456px)}
+}
+@media(max-width:540px){.arena-nav{padding:10px}}
+#bay-screen[data-view=games] .bay-notice{padding:0 18px 12px;font-size:13px;color:#ccc3dc;text-align:center}
+
+@media(max-width:1100px){body:has(#jockey-dock) #hints{display:none}}

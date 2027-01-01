@@ -18,7 +18,7 @@ export function lobby({net,toast,play,profile,share,meet,mute}){
    <section class="ol-card">
     <div data-public>
      <h3>${icon(LockKeyhole)} Private room</h3>
-     <p>Bring up to eight players together with an invite link.</p>
+     <p>Invite up to eight players to the plaza. <a href="/arena.html#friends" style="color:#88f8db">Open 20-player arena practice</a></p>
      <button class="ol-primary" data-op="create">${icon(Plus)} Create room</button>
      <form><label for="ol-invite">Have an invite?</label>
       <input id="ol-invite" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="2048" placeholder="Paste link or room code">

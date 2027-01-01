@@ -1,3 +1,4 @@
+import {handleArena} from './trading/server.mjs'
 import {createServer} from 'node:http'
 import {createServer as secureServer} from 'node:https'
 import {endpoint} from './engine/endpoint.js'
@@ -30,6 +31,7 @@ const handler=async(req,res)=>{
  if(await wallet.handle(req,res))return
  const path=req.url.split('?')[0]
  try{
+   if(await handleArena(req,res))return
    if(path==='/cashier'||path==='/audit'){
      if(!sameSite(req)||req.method!=='POST'||req.headers['content-type']!=='application/json')return json({error:'Local access only'},403)
      let raw=''

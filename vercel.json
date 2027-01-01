@@ -38,5 +38,31 @@
         }
       ]
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/market",
+      "destination": "/api/market"
+    },
+    {
+      "source": "/leaders",
+      "destination": "/api/leaders"
+    },
+    {
+      "source": "/presence",
+      "destination": "/api/presence"
+    },
+    {
+      "source": "/social",
+      "destination": "/api/presence"
+    },
+    {
+      "source": "/rpc",
+      "destination": "https://soroban-testnet.stellar.org/"
+    },
+    {
+      "source": "/friendbot",
+      "destination": "https://friendbot.stellar.org/"
+    }
   ]
 }

@@ -35,6 +35,6 @@ test('WebAuthn approvals and play session in a Chromium virtual authenticator',a
  })
  await new Promise(r=>s.listen(0,'127.0.0.1',r))
  try{
-   await promisify(execFile)('python3',['virtual.py',String(s.address().port)],{timeout:60000})
+   await promisify(execFile)(process.env.PYTHON || (process.platform==='win32'?'python':'python3'),['virtual.py',String(s.address().port)],{timeout:60000})
  }finally{s.close()}
 })

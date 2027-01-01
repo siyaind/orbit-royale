@@ -1,0 +1,28 @@
+[package]
+name = "mirage_arena"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = "27.0.6"
+
+[dev-dependencies]
+ed25519-dalek = "2.2.0"
+mirage_bay = { path = "../contract" }
+soroban-sdk = { version = "27.0.6", features = ["testutils"] }
+
+[profile.test]
+debug = 0
+
+[profile.release]
+opt-level = "z"
+overflow-checks = true
+strip = "symbols"
+panic = "abort"
+codegen-units = 1
+lto = true

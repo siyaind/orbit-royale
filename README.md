@@ -1,6 +1,12 @@
 # Orbit Royale
 
-**A 3D game night for friends on Stellar Testnet.** Walk through Palm Plaza, try seven casino games with one chip balance, or race a friend in Jockey Cup. All chips and prizes are test assets with no cash value.
+**A multiplayer resort and trading academy on Stellar Testnet.** Walk through Palm Plaza, race a friend in Jockey Cup or explore how leverage changes the outcome of an XLM trade. The seven original resort games share one chip balance. Academy practice is free and the arena has its own Testnet wallet. All chips and prizes have no cash value.
+
+**[Play Orbit Royale](https://orbit-royale-play.vercel.app/)** · [Trading Academy](https://orbit-royale-play.vercel.app/arena.html) · [20-seat practice rooms](https://orbit-royale-play.vercel.app/arena.html#friends) · [XLM replay](https://orbit-royale-play.vercel.app/arena.html#replay)
+
+For a quick review, [replay a two-player race](https://orbit-royale.vercel.app/?play=jockey&race=236047649507347) and check its [Testnet payout](https://stellar.expert/explorer/testnet/tx/95d81e2e8a3a872cc2484c030955812f42b14be06564233786e300d33d7d8f9d). Then change the leverage on the XLM replay and select **Check winning receipt**. The what-if result is simulated. The [recorded 2,000 BAY collection](https://stellar.expert/explorer/testnet/tx/7c819f80835655f223bef93b5f9c3c7bc34d53c9a5862dd83d78bfc18363bd38) uses the arena’s existing Testnet contracts.
+
+The resort stays on its original domain for passkey continuity. Return to the play page for the Academy. Arena wallets, balances and private rooms are separate from the resort. The [arena guide](trading/README.md) explains the earlier Mirage Bay code, single price signer, testing limits, Android build and simulated features. The [20-session report](trading/proof/local-rooms.json) is a local browser test, not a human pilot.
 
 [Watch the demo on YouTube](https://youtu.be/9_tXKzRTkM0) · [Play Orbit Royale](https://orbit-royale.vercel.app) · [Race a friend](https://orbit-royale.vercel.app/?play=jockey) · [Replay the race in-game](https://orbit-royale.vercel.app/?play=jockey&race=236047649507347) · [Testnet transactions](STELLAR.md)
 
@@ -14,7 +20,7 @@ In the [demo duel](https://orbit-royale.vercel.app/?play=jockey&race=23604764950
 
 ## How to run
 
-Open [the hosted game](https://orbit-royale.vercel.app) in a browser to explore as a guest. For a local practice session, use Node 22 or later and run `npm run local` from the repository root. See [local setup](#run-the-local-simulator) for details.
+Open [the hosted game](https://orbit-royale.vercel.app) in a browser to explore as a guest. For a local practice session, use Node 24 and run `npm run local` from the repository root. See [local setup](#run-the-local-simulator) for details.
 
 ### Jockey Cup on Stellar Testnet
 

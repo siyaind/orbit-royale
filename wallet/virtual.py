@@ -1,7 +1,7 @@
 from playwright.sync_api import sync_playwright
-import sys
+import os, sys
 with sync_playwright() as pw:
- b=pw.chromium.launch(executable_path='/usr/bin/chromium',args=['--no-sandbox'])
+ b=pw.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH') or ('/usr/bin/chromium' if os.path.exists('/usr/bin/chromium') else None),args=['--no-sandbox'])
  p=b.new_page()
  c=p.context.new_cdp_session(p)
  c.send("WebAuthn.enable")

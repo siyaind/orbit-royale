@@ -1,0 +1,129 @@
+dialog.wide[data-page='leaders'] {
+  width: min(94%, 750px);
+}
+.lb-filters,
+.lb-actions,
+.lb-summary,
+.lb-receipts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.lb-filters > div {
+  display: flex;
+  padding: 4px;
+  background: #080b1880;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  gap: 4px;
+}
+.lb-filters button {
+  font-size: 13px;
+  min-height: 36px;
+  padding: 6px 13px;
+  color: var(--soft);
+  border-radius: 8px;
+}
+.lb-filters button[aria-pressed='true'] {
+  color: var(--gold);
+  background: #ffc7731c;
+  box-shadow: inset 0 0 0 1px #ffd29155;
+}
+.lb-summary,
+.lb-receipts {
+  font-size: 13px;
+  margin: 15px 0 9px;
+}
+.lb-summary span {
+  color: #50f3bf;
+  font-weight: 750;
+}
+.lb-summary strong {
+  color: var(--gold);
+}
+.lb-scroll {
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  max-height: 34dvh;
+  overflow: auto;
+  background: linear-gradient(130deg, #192b36, #110e20);
+}
+#leaderboard table {
+  font-variant-numeric: tabular-nums;
+  width: 100%;
+  text-align: right;
+  border-collapse: collapse;
+  white-space: nowrap;
+  font-size: 14px;
+}
+#leaderboard :is(th, td) {
+  padding: 12px 10px;
+}
+#leaderboard :is(th, td):first-child {
+  text-align: center;
+}
+#leaderboard :is(th, td):nth-child(2) {
+  text-align: left;
+}
+#leaderboard thead th {
+  position: sticky;
+  top: 0;
+  color: var(--soft);
+  font-weight: 750;
+  font-size: 12px;
+  background: #181e30;
+}
+#leaderboard tbody tr {
+  border-top: 1px solid var(--stroke);
+}
+#leaderboard tbody th a {
+  color: var(--cream);
+  text-decoration-color: #ffffff30;
+}
+#leaderboard td:last-child {
+  font-weight: 800;
+}
+.lb-mine {
+  background: #41e3b316;
+}
+.lb-first {
+  color: var(--gold);
+}
+.lb-receipts {
+  justify-content: flex-start;
+  column-gap: 16px;
+}
+.lb-actions {
+  margin-top: 16px;
+}
+#leaderboard .lb-empty {
+  padding: 34px 14px;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  background: #ffffff07;
+  text-align: center;
+}
+@media (max-width: 610px) {
+  dialog.wide[data-page='leaders'] {
+    padding: 16px 12px;
+  }
+  .lb-filters > div,
+  .lb-filters button,
+  .lb-actions .gold {
+    flex: 1 0 auto;
+  }
+  .lb-filters button,
+  .lb-actions button {
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+  #leaderboard :is(th, td) {
+    padding: 12px 3px;
+    font-size: 11px;
+  }
+  #leaderboard thead th {
+    font-size: 10px;
+  }
+}

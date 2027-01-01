@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application' version '9.2.1'
+}
+
+def packagedSite = tasks.register('packageWebClient', Sync) {
+    from('../.local/android-dist') {
+        include 'index.html', 'orbit.svg', 'arena.html', 'arena.css', 'arena.js', 'proofs/**'
+    }
+    into layout.buildDirectory.dir('web')
+    doFirst {
+        if (!file('../.local/android-dist/index.html').isFile()) throw new GradleException('Run npm run build first.')
+    }
+}
+
+android {
+    namespace = 'app.orbitroyale.stellar'
+    compileSdk = 35
+    defaultConfig {
+        applicationId = 'app.orbitroyale.stellar'
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 2
+        versionName = '1.1.0'
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('web').get().asFile)
+    signingConfigs {
+        localTest {
+            storeFile = file('../.local/android-signing/orbit-test.p12')
+            storePassword = System.getenv('ORBIT_TEST_KEY_PASSWORD')
+            keyAlias = 'orbit-test'
+            keyPassword = storePassword
+        }
+    }
+    buildTypes {
+        release {
+            debuggable = false
+            signingConfig = signingConfigs.localTest
+        }
+    }
+}
+
+tasks.named('preBuild').configure { dependsOn(packagedSite) }

@@ -1,6 +1,6 @@
 import * as T from 'three'
 
-import {createElement, Coins,Gamepad2, UserRound, UsersRound, Activity, Wallet, Flag, Spade, Diamond, Club, ChevronRight, Footprints, X, CircleDot, Cherry, Check, Smile, Share2, RefreshCw, Dice5, ArrowLeft} from 'lucide'
+import {createElement, Coins,Gamepad2, UserRound, UsersRound, Activity, Wallet, GraduationCap, Flag, Spade, Diamond, Club, ChevronRight, Footprints, X, CircleDot, Cherry, Check, Smile, Share2, RefreshCw, Dice5, ArrowLeft} from 'lucide'
 import {sites,local,nearCashier} from './plaza.js'
 import {lobby} from './lobby.js'
 import {reactions} from './reactions.js'
@@ -75,6 +75,7 @@ export function resort(game,input,hero,shadow,sonic){
   <button class="glass" id="online" title="Friends and private rooms (L)" aria-keyshortcuts="L"><i></i><span>Connecting</span>${icon(UsersRound)}</button></div>
   <div id="live-marks"></div>
   <div id="play-dock">
+   <a class="glass" id="academy-dock" href="/arena.html" aria-label="Trading Academy and arena">${icon(GraduationCap)} Academy</a>
    ${ORBIT_TESTNET?'<button class="glass" id="jockey-dock">'+icon(Flag)+' Jockey Cup</button>':''}
    <button class="glass" id="cash-dock" aria-label="BAY Cashier">${icon(Wallet)}<span>Cashier</span></button>
    <button class="solid" id="games">${icon(Gamepad2)} Games <kbd>G</kbd></button>
@@ -284,7 +285,13 @@ export function resort(game,input,hero,shadow,sonic){
  game.arrive=()=>{const a=requested;requested=null;if(a&&!panel&&a.home.distanceTo(p)<1.05)queueMicrotask(()=>play(a.id,a))}
  function menu(){
     const content=frame('games','Choose a game','Orbit Royale',Gamepad2)
-    content.innerHTML=`<section class="play-menu">${ids.map(id=>{
+    content.innerHTML=`<div role="navigation" class="arena-nav" aria-label="Trading arena">
+      <a href="/arena.html">${icon(GraduationCap)} Trading Academy ${icon(ChevronRight)}</a>
+      <a href="/arena.html#royale">Liquidation Royale</a>
+      <a href="/arena.html#bull">Bull vs Bear</a>
+      <a href="/arena.html#friends">20-player practice</a>
+      <a href="/arena.html#replay">XLM replay</a>
+    </div><section class="play-menu">${ids.map(id=>{
       const [title,desc]=places[id]
       return `<article class="tile tile-${id}"><button data-play="${id}">
       <div class="picture">${poster(id)}<small hidden data-count="${id}"></small></div>

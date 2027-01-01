@@ -13,6 +13,11 @@ import {resort} from './resort.js'
 import {hud} from './hud.js'
 const el=id=>document.getElementById(id)
 function loadingError(e) {
+ const link = document.createElement('a')
+ link.href = '/arena.html'
+ link.textContent = 'Open Trading Academy without WebGL'
+ link.style.cssText = 'color:#92fddd;pointer-events:auto;display:block;padding:12px'
+ el('loadtext').after(link)
  console.error(e)
  el('loading').classList.remove('loaded')
  el('loadtext').textContent="This 3D map needs WebGL 2. Try opening it in a current browser with hardware acceleration turned on."
